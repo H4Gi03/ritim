@@ -1,0 +1,65 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.RITIM_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Web dosyalarını hazırla ve Android'e aktar
+        run: |
+          npm ci
+          npm run android
+
+      - name: Test APK'sı (debug)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../ritim.apk
+
+      - name: Play Store paketi (imzalı AAB, anahtar varsa)
+        if: ${{ env.HAS_KEY == 'true' }}
+        env:
+          RITIM_KEYSTORE_PASSWORD: ${{ secrets.RITIM_KEYSTORE_PASSWORD }}
+          RITIM_KEY_ALIAS: ritim
+        working-directory: android
+        run: |
+          echo "${{ secrets.RITIM_KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/ritim.jks
+          export RITIM_KEYSTORE=$RUNNER_TEMP/ritim.jks
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../ritim.aab
+
+      - name: İndirme sayfasına yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Ritim son sürüm
+          prerelease: true
+          make_latest: false
+          body: |
+            Telefona kurmak için ritim.apk dosyasını indir ve aç.
+            Sürüm: 1.0.${{ github.run_number }}
+          files: |
+            ritim.apk
+            ritim.aab
+          fail_on_unmatched_files: false

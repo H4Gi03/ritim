@@ -1,7 +1,31 @@
 # Ritim
 
-Kişisel spor, beslenme ve sağlık takip uygulaması. Tek sayfalık bir web uygulamasıdır (PWA); telefonda "Ana ekrana ekle" ile uygulama gibi açılır, internetsiz de çalışır.
+Kişisel spor, beslenme ve sağlık takip uygulaması.
 
-- Veriler sadece kullanıcının tarayıcısında (localStorage) saklanır, sunucu yoktur.
-- Fotoğraftan kalori tahmini, kullanıcının kendi Anthropic API anahtarıyla doğrudan Claude API'ye istek atar; anahtar sadece cihazda tutulur.
-- Yayın: GitHub Pages (main dalı, kök klasör).
+- **Web (PWA):** https://h4gi03.github.io/ritim/ — telefonda "Ana ekrana ekle" ile uygulama gibi açılır, internetsiz çalışır.
+- **Android:** her `main` güncellemesinde GitHub Actions `ritim.apk` (test) ve anahtar tanımlıysa `ritim.aab` (Play Store) üretir: [indir](https://github.com/H4Gi03/ritim/releases/tag/latest).
+
+## Yapı
+- `index.html` uygulamanın tamamı (HTML, CSS, JS tek dosyada). Veriler `localStorage` ve fotoğraflar IndexedDB'de, cihazda.
+- `sw.js`, `manifest.webmanifest`: PWA.
+- `android/`: Capacitor 9 Android projesi. `npm run android` web dosyalarını `www/` içine kopyalayıp senkronlar (Node 24 gerekir).
+- `privacy.html`: Play Store için gizlilik politikası.
+
+## İsteğe bağlı servisler
+- Fotoğraftan kalori ve öğün önerisi: kullanıcının kendi Anthropic API anahtarı (cihazda saklanır), model `claude-opus-5-5`.
+- Barkod: Open Food Facts.
+- Bulut yedekleme: kullanıcının kendi Supabase projesi. Gerekli tablo:
+
+```sql
+create table backups (
+  user_id uuid primary key references auth.users on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table backups enable row level security;
+create policy "kendi yedeğim" on backups for all
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+```
+
+## Play Store imzası
+GitHub Secrets: `RITIM_KEYSTORE_BASE64` (yükleme anahtarının base64 hali) ve `RITIM_KEYSTORE_PASSWORD`.
