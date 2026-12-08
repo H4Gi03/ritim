@@ -24,6 +24,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1211);--ink:light-dark(#16130f,#f2eee8);--mut:light-dark(#6a645d,#a59f97);--line:light-dark(#e9e4dd,#2a2e2c);--card:light-dark(#f6f3ef,#181c1a);--band:#14110f;--kc:#ff5a3c;--pr:#f2ab12;--su:#3c78ff;--uy:#a07ae0;--ok:light-dark(#127a3e,#5fd08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+#pdays{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}#pdays .chip{flex:none}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.num{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:80%;letter-spacing:-.02em;line-height:1.05;margin:0}
@@ -99,7 +101,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .bars .gl{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.6;pointer-events:none}
 .bl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;font-size:12px;color:var(--mut);text-align:center;margin-top:4px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin-bottom:18px}
-.kpis div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpis>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .kpis .num{font-size:30px;font-weight:800;white-space:nowrap}
 .kpis small{color:var(--mut);font-size:14px}
 .note{font-size:14px;color:var(--mut);margin:8px 0 0}
@@ -112,7 +114,16 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .pi{grid-template-columns:auto minmax(0,1fr) 5.5em!important}
 .pi input[type=number]{padding:8px;min-height:40px;text-align:right}
 .pi input[type=checkbox]{width:22px;min-height:22px}
-.ex{grid-template-columns:minmax(0,1fr) 5.5em!important}
+.ex{align-items:start!important;grid-template-columns:auto minmax(0,1fr) 5em!important;background:var(--card);border:1px solid var(--line)!important;border-radius:16px;padding:12px!important;margin-bottom:10px}
+.ex.done{border-color:color-mix(in srgb,var(--ok) 60%,transparent)!important;background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.body{display:block}
+.fart{display:block;flex:none;border-radius:12px;background:color-mix(in srgb,var(--card) 70%,var(--line))}
+.chip .fart{display:inline-block;vertical-align:middle;margin:-6px 6px -6px -6px;background:transparent}
+.ml{grid-template-columns:auto minmax(0,1fr) auto auto!important}
+.dayhead{display:flex;gap:14px;align-items:center;margin:4px 0 12px;padding:12px;border-radius:16px;color:#fff}
+.dayhead b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:26px;font-weight:800;display:block;line-height:1.05}
+.dayhead small{opacity:.9}
+.dayhead .body path,.dayhead .body circle{stroke:#0002}
 .ex b{font-weight:600}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .set{font:inherit;font-weight:600;min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
@@ -151,7 +162,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .modal video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
 .sugg li{grid-template-columns:minmax(0,1fr) auto!important}
 .wk{background:var(--band);color:#f4efe8;border-radius:16px;padding:16px;margin-bottom:20px}
-.wk h3{margin:0 0 10px;color:#fff}.wk .kpis div{background:#221e1a;border-color:#2e2925}.wk .kpis small{color:#bdb5ab}
+.wk h3{margin:0 0 10px;color:#fff}.wk .kpis>div{background:#221e1a;border-color:#2e2925}.wk .kpis small{color:#bdb5ab}
 .wk p{margin:6px 0 0;color:#d9d2c8}
 @media(min-width:701px){body{padding-bottom:0}.rest{bottom:24px}.toast{bottom:24px}}
 @media(max-width:700px){
@@ -280,6 +291,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
     <div class="panel" id="plan" style="margin-bottom:20px">
       <div class="mhead" style="margin-top:0;flex-wrap:wrap"><h2 style="margin:0">Programım</h2><span id="pprog"></span></div>
       <div class="chips" id="pdays"></div>
+      <div class="dayhead" id="dayh"></div>
       <ul class="list" id="pex"></ul>
       <div class="q" style="align-items:end;margin-top:12px">
         <button type="button" class="chip" id="pcar" style="min-height:44px">Koşu bandı 30 dk</button>
@@ -316,7 +328,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
   </section>
 
   <section class="view" id="v-ilerleme">
-    <div class="wk" id="wk"></div>
+    <div class="wk" id="wkSum"></div>
     <div class="kpis" id="kpis"></div>
     <div class="cols" style="margin-bottom:20px">
       <div class="panel"><div class="mhead" style="margin-top:0;flex-wrap:wrap"><h3 style="margin:0">Güç gelişimi</h3><select id="stSel" style="width:auto;max-width:100%"></select></div><p class="note" id="stInfo"></p><div class="fig" style="height:200px"><svg id="stChart"></svg></div></div>
@@ -449,6 +461,40 @@ const MN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos',
 const DL=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
+/* ---------- çizimler ---------- */
+const GCOL={'Göğüs':'#ff5a3c','Omuz':'#f2ab12','Triceps':'#a07ae0','Biceps':'#3c78ff','Sırt':'#1fa37a','Bacak':'#e0457b'};
+function bodyArt(g,sz=48){const c=GCOL[g]||'#ff5a3c',b='var(--line)',on=x=>x?c:b;
+  const back=g==='Sırt';
+  return `<svg class="body" width="${sz}" height="${sz*1.25}" viewBox="0 0 40 50" aria-hidden="true">
+  <circle cx="20" cy="6" r="4.6" fill="${b}"/>
+  <path d="M12 13q8-3 16 0l1 3-2 14h-14l-2-14z" fill="${back?c:b}"/>
+  ${back?'':`<path d="M13.5 14.5q6.5-2.2 13 0l-.6 5.5q-5.9 2-11.8 0z" fill="${on(g==='Göğüs')}"/>`}
+  <circle cx="11" cy="14.5" r="3.3" fill="${on(g==='Omuz')}"/><circle cx="29" cy="14.5" r="3.3" fill="${on(g==='Omuz')}"/>
+  <path d="M8 17l-2 10h4l2-9z" fill="${on(g==='Biceps'||g==='Triceps')}"/><path d="M32 17l2 10h-4l-2-9z" fill="${on(g==='Biceps'||g==='Triceps')}"/>
+  <path d="M6 28l-1 8h3l2-8z" fill="${b}"/><path d="M34 28l1 8h-3l-2-8z" fill="${b}"/>
+  <path d="M13 31h6.5l-.5 17h-4.5z" fill="${on(g==='Bacak')}"/><path d="M20.5 31h6.5l-1.5 17h-4.5z" fill="${on(g==='Bacak')}"/></svg>`}
+const FI={
+ egg:'<ellipse cx="20" cy="22" rx="13" ry="11" fill="#fff" stroke="#e7dccb" stroke-width="1.5"/><circle cx="20" cy="22" r="5.5" fill="#f2ab12"/>',
+ cheese:'<path d="M6 26l22-12 6 4v12H6z" fill="#ffd761"/><path d="M6 26h28v4H6z" fill="#f2b632"/><circle cx="16" cy="23" r="2" fill="#f2b632"/><circle cx="25" cy="20" r="1.6" fill="#f2b632"/>',
+ bread:'<path d="M8 18q0-8 12-8t12 8v14H8z" fill="#d99a52"/><path d="M11 18q0-5 9-5t9 5v12H11z" fill="#f4d29c"/>',
+ bowl:'<path d="M5 18h30q-2 14-15 14T5 18z" fill="#ff5a3c"/><ellipse cx="20" cy="18" rx="15" ry="3.5" fill="#ffb199"/><path d="M14 10q2 3 0 5M20 8q2 3 0 6M26 10q2 3 0 5" stroke="#bbb" stroke-width="1.5" fill="none"/>',
+ plate:'<ellipse cx="20" cy="24" rx="16" ry="9" fill="#f4efe8" stroke="#d9d2c8" stroke-width="1.5"/><ellipse cx="20" cy="22" rx="9" ry="5" fill="#e9b04a"/><circle cx="25" cy="21" r="3" fill="#1fa37a"/>',
+ chicken:'<path d="M10 26q-4-10 6-14t14 6q2 8-8 10z" fill="#d9822b"/><path d="M22 28l6 6" stroke="#f4efe8" stroke-width="4" stroke-linecap="round"/><circle cx="29" cy="35" r="2.5" fill="#f4efe8"/>',
+ meat:'<circle cx="13" cy="22" r="6" fill="#8a4b2a"/><circle cx="23" cy="19" r="6" fill="#9c5531"/><circle cx="28" cy="27" r="6" fill="#8a4b2a"/>',
+ fish:'<path d="M6 20q10-10 22 0-12 10-22 0z" fill="#6aa7e0"/><path d="M28 20l7-6v12z" fill="#3c78ff"/><circle cx="12" cy="18" r="1.5" fill="#16130f"/>',
+ salad:'<path d="M5 20h30q-2 12-15 12T5 20z" fill="#f4efe8" stroke="#d9d2c8"/><circle cx="13" cy="18" r="4" fill="#1fa37a"/><circle cx="21" cy="16" r="4" fill="#4cc38a"/><circle cx="27" cy="19" r="3.5" fill="#ff5a3c"/>',
+ drink:'<path d="M12 8h16l-2 26H14z" fill="#e8f1ff" stroke="#b9cff0" stroke-width="1.5"/><path d="M13.5 16h13l-1.5 17h-10z" fill="#fff"/>',
+ banana:'<path d="M8 12q2 18 24 16-2 4-8 5Q8 32 6 14z" fill="#ffd23f"/><path d="M6 14l2-3" stroke="#7a5a1a" stroke-width="2"/>',
+ apple:'<circle cx="20" cy="23" r="11" fill="#ff5a3c"/><path d="M20 12q0-4 4-5" stroke="#7a5a1a" stroke-width="2" fill="none"/><path d="M21 11q5-3 7 1-4 2-7-1z" fill="#1fa37a"/>',
+ nuts:'<ellipse cx="14" cy="22" rx="6" ry="8" fill="#c98a4b" transform="rotate(-20 14 22)"/><ellipse cx="25" cy="20" rx="6" ry="8" fill="#b4763c" transform="rotate(25 25 20)"/><ellipse cx="21" cy="29" rx="5" ry="6" fill="#d9a066"/>',
+ shake:'<path d="M12 10h16l-2 24H14z" fill="#a07ae0"/><rect x="11" y="6" width="18" height="5" rx="2" fill="#16130f"/>',
+ oats:'<path d="M5 18h30q-2 14-15 14T5 18z" fill="#f2ab12"/><ellipse cx="20" cy="18" rx="15" ry="3.5" fill="#f4e3c0"/><circle cx="15" cy="17" r="1.5" fill="#d9a066"/><circle cx="23" cy="18" r="1.5" fill="#d9a066"/>',
+ rice:'<path d="M5 20h30q-2 12-15 12T5 20z" fill="#f4efe8" stroke="#d9d2c8"/><path d="M9 20q11-12 22 0z" fill="#fffaf0" stroke="#e7dccb"/>',
+ pasta:'<path d="M5 20h30q-2 12-15 12T5 20z" fill="#f4efe8" stroke="#d9d2c8"/><path d="M10 20q3-6 6 0t6 0 6 0" stroke="#f2ab12" stroke-width="2.5" fill="none"/>',
+ scan:'<path d="M8 12v-4h6M26 8h6v4M32 28v4h-6M14 32H8v-4" stroke="#16130f" stroke-width="2" fill="none"/><path d="M13 13v14M17 13v14M20 13v14M24 13v14M27 13v14" stroke="#16130f" stroke-width="1.6"/>'};
+function foodKind(n){n=n.toLowerCase();const m=[['yumurta','egg'],['menemen','egg'],['peynir','cheese'],['ekmek','bread'],['simit','bread'],['yulaf','oats'],['çorba','bowl'],['tavuk','chicken'],['pilav','rice'],['bulgur','rice'],['pirinç','rice'],['makarna','pasta'],['köfte','meat'],['et ','meat'],['kıyma','meat'],['ton','fish'],['balık','fish'],['somon','fish'],['salata','salad'],['fasulye','bowl'],['nohut','bowl'],['yoğurt','drink'],['ayran','drink'],['süt','drink'],['muz','banana'],['elma','apple'],['meyve','apple'],['kuruyemiş','nuts'],['fıstık','nuts'],['badem','nuts'],['protein','shake']];for(const [k,v] of m)if(n.includes(k))return v;return 'plate'}
+const workArt=n=>{const run=/koşu|yürüyüş|bisiklet|yüzme/i.test(n);return `<svg class="fart" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">${run?'<circle cx="24" cy="9" r="3.5" fill="#3c78ff"/><path d="M22 14l-5 8 6 3-3 9M17 22l-6 2M22 14l6 5 5-2" stroke="#3c78ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M8 16v8M12 13v14M28 13v14M32 16v8M12 20h16" stroke="#ff5a3c" stroke-width="3.5" stroke-linecap="round"/>'}</svg>`};
+const foodArt=(n,sz=40)=>`<svg class="fart" width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true">${FI[foodKind(n)]||FI.plate}</svg>`;
 // [ad, kcal, protein, karb, yağ, öğün]
 const FOODS=[['Haşlanmış yumurta (2 adet)',156,12.6,1.2,10.6,'Kahvaltı'],['Beyaz peynir (30 g)',84,5.1,0.5,7,'Kahvaltı'],['Tam buğday ekmek (1 dilim)',70,3,12,1,'Kahvaltı'],['Yulaf (40 g)',150,5,27,3,'Kahvaltı'],['Menemen (1 porsiyon)',220,11,9,16,'Kahvaltı'],['Tavuk göğsü (150 g)',248,46,0,5,'Öğle'],['Pirinç pilavı (1 porsiyon)',240,4,45,5,'Öğle'],['Bulgur pilavı (1 porsiyon)',200,6,38,4,'Öğle'],['Mercimek çorbası (1 kase)',150,8,22,4,'Öğle'],['Kuru fasulye (1 porsiyon)',250,14,36,6,'Akşam'],['Izgara köfte (120 g)',300,24,6,20,'Akşam'],['Makarna (200 g pişmiş)',310,11,62,2,'Akşam'],['Ton balığı (100 g, suda)',120,26,0,1,'Akşam'],['Çoban salata',90,2,10,5,'Akşam'],['Yoğurt (200 g)',120,7,9,6,'Ara öğün'],['Ayran (200 ml)',76,3.6,5,4,'Ara öğün'],['Muz (1 orta)',105,1.3,27,0.4,'Ara öğün'],['Elma (1 orta)',95,0.5,25,0.3,'Ara öğün'],['Kuruyemiş (30 g)',180,6,6,15,'Ara öğün'],['Protein tozu (1 ölçek)',120,24,3,1.5,'Ara öğün']];
 // [tür, MET]
@@ -562,7 +608,7 @@ function renderToday(){
   setVal('sleep',d.sleep);setVal('weight',d.weight);setVal('waist',d.waist);setVal('note',d.note);
   $('sq').innerHTML=[1,2,3,4,5].map(q=>`<button type="button" class="chip ${d.sleepQ===q?'on':''}" data-q="${q}">${['Çok kötü','Kötü','Orta','İyi','Çok iyi'][q-1]}</button>`).join('');
   const items=[...MTYPES.flatMap(t=>d.meals.filter(m=>m.t===t).map(m=>({c:'var(--kc)',a:m.name,b:m.t,v:fmt(m.kcal)+' kcal',k:'m',id:m.id}))),...d.workouts.map(w=>({c:'var(--ink)',a:w.type,b:w.min+' dk'+(w.note?' · '+w.note:''),v:'−'+fmt(w.kcal)+' kcal',k:'w',id:w.id}))];
-  $('timeline').innerHTML=items.length?items.map(i=>`<li><i class="tag" style="background:${i.c}"></i><div>${esc(i.a)}<div class="m">${esc(i.b)}</div></div><span class="val">${i.v}</span><button class="del" data-del="${i.k}:${esc(i.id)}" aria-label="Sil">×</button></li>`).join(''):'<li style="display:block"><p class="empty">Bu gün için henüz kayıt yok.</p></li>';
+  $('timeline').innerHTML=items.length?items.map(i=>`<li class="ml">${i.k==='m'?foodArt(i.a,40):workArt(i.a)}<div>${esc(i.a)}<div class="m">${esc(i.b)}</div></div><span class="val">${i.v}</span><button class="del" data-del="${i.k}:${esc(i.id)}" aria-label="Sil">×</button></li>`).join(''):`<li style="display:flex;gap:14px;align-items:center">${foodArt('tabak',56)}<p class="empty">Bu gün için henüz kayıt yok. Öğün ya da antrenman ekleyince burada sıralanır.</p></li>`;
 }
 function renderMeals(){
   const d=get(sel),kin=sum(d.meals,'kcal'),p=sum(d.meals,'p'),c=sum(d.meals,'c'),f=sum(d.meals,'f'),tot=p*4+c*4+f*9||1;
@@ -570,7 +616,7 @@ function renderMeals(){
   $('macro').innerHTML=[[p*4,'var(--pr)'],[c*4,'var(--su)'],[f*9,'var(--kc)']].map(x=>`<i style="width:${x[0]/tot*100}%;background:${x[1]}"></i>`).join('');
   $('mleg').innerHTML=`<span><i style="background:var(--pr)"></i>Protein ${fmt(p)} g</span><span><i style="background:var(--su)"></i>Karbonhidrat ${fmt(c)} g</span><span><i style="background:var(--kc)"></i>Yağ ${fmt(f)} g</span>`;
   $('meals').innerHTML=MTYPES.map(t=>{const ms=d.meals.filter(m=>m.t===t);
-    return `<div class="mhead"><h3>${t}</h3><span>${fmt(sum(ms,'kcal'))} kcal</span></div><ul class="list">${ms.length?ms.map(m=>`<li><i class="tag" style="background:var(--kc)"></i><div>${esc(m.name)}<div class="m">P ${fmt(m.p,1)} · K ${fmt(m.c,1)} · Y ${fmt(m.f,1)} g</div></div><span class="val">${fmt(m.kcal)} kcal</span><button class="del" data-del="m:${esc(m.id)}" aria-label="Sil">×</button></li>`).join(''):'<li style="display:block"><p class="empty">Eklenmedi</p></li>'}</ul>`}).join('');
+    return `<div class="mhead"><h3>${t}</h3><span>${fmt(sum(ms,'kcal'))} kcal</span></div><ul class="list">${ms.length?ms.map(m=>`<li class="ml">${foodArt(m.name,40)}<div>${esc(m.name)}<div class="m">P ${fmt(m.p,1)} · K ${fmt(m.c,1)} · Y ${fmt(m.f,1)} g</div></div><span class="val">${fmt(m.kcal)} kcal</span><button class="del" data-del="m:${esc(m.id)}" aria-label="Sil">×</button></li>`).join(''):'<li style="display:block"><p class="empty">Eklenmedi</p></li>'}</ul>`}).join('');
 }
 function bars(el,lab,keys,valf,color,goal,fmtv){
   const vals=keys.map(k=>valf(get(k))),mx=Math.max(goal||0,...vals)*1.12||1;
@@ -654,9 +700,11 @@ function renderPlan(){
   const pd=curDay(),nx=nextPlanDay(sel),d=get(sel),pr=d.prog&&d.prog.day===pd?d.prog:null,P=PLAN[PDAYS[pd-1]];
   $('pdays').innerHTML=[1,2,3,4].map(n=>`<button type="button" class="chip ${n===pd?'on':''}" data-pd="${n}">Gün ${n}: ${PLAN[PDAYS[n-1]].n}${n===nx?'<small>sıradaki</small>':''}</button>`).join('');
   let tot=0,dn=0;
+  {const gs=[...new Set(P.ex.map(x=>groupOf(x[0])))],c=GCOL[gs[0]];$('dayh').style.background=`linear-gradient(120deg,${c},${GCOL[gs[1]]||c})`;$('dayh').innerHTML=gs.map(g=>bodyArt(g,40)).join('')+`<div><b>Gün ${pd}: ${P.n}</b><small>${P.ex.length} hareket · ${P.ex.reduce((a,x)=>a+x[1].length,0)} set · sonunda 30 dk koşu bandı</small></div>`}
   $('pex').innerHTML=P.ex.map((x,i)=>{const e=pr&&pr.ex&&pr.ex[i]||{},done=e.done||[],last=lastKg(pd,i),ls=lastSession(x[0],sel),sug=ls&&ls.done>=ls.total?ls.kg+incOf(x[0]):null;tot+=x[1].length;dn+=done.filter(Boolean).length;
     const same=x[1].every(r=>r===x[1][0]);
-    return `<li class="ex"><div><b>${esc(x[0])}</b><div class="m">${x[1].length} set × ${same?x[1][0]:x[1].join('-')} tekrar${last?' · geçen '+fmt(last,1)+' kg':''}${sug?` · <span class="sug">${fmt(sug,1)} kg dene</span>`:''}</div><div class="sets">${x[1].map((r,j)=>`<button type="button" class="set ${done[j]?'on':''}" data-ex="${i}" data-set="${j}" aria-label="Set ${j+1}">${r}</button>`).join('')}</div></div><div><label for="kg${i}" style="font-size:13px">kg</label><input id="kg${i}" type="number" min="0" step="0.5" inputmode="decimal" data-kg="${i}" value="${e.kg??''}" placeholder="${sug??last??''}"></div></li>`}).join('');
+    const allDone=done.length>=x[1].length&&x[1].every((r,j)=>done[j]);
+    return `<li class="ex ${allDone?'done':''}">${bodyArt(groupOf(x[0]),36)}<div><b>${esc(x[0])}</b><div class="m">${x[1].length} set × ${same?x[1][0]:x[1].join('-')} tekrar${last?' · geçen '+fmt(last,1)+' kg':''}${sug?` · <span class="sug">${fmt(sug,1)} kg dene</span>`:''}</div><div class="sets">${x[1].map((r,j)=>`<button type="button" class="set ${done[j]?'on':''}" data-ex="${i}" data-set="${j}" aria-label="Set ${j+1}">${r}</button>`).join('')}</div></div><div><label for="kg${i}" style="font-size:13px">kg</label><input id="kg${i}" type="number" min="0" step="0.5" inputmode="decimal" data-kg="${i}" value="${e.kg??''}" placeholder="${sug??last??''}"></div></li>`}).join('');
   $('pcar').classList.toggle('on',!!(pr&&pr.cardio));
   $('pprog').textContent=dn+' / '+tot+' set'+(pr&&pr.cardio?' · koşu bandı tamam':'');
   const saved=d.workouts.some(w=>w.src==='plan');$('psave').textContent=saved?'Kaydı güncelle':'Antrenmanı kaydet';
@@ -691,7 +739,7 @@ let nt;$('note').addEventListener('input',e=>{clearTimeout(nt);nt=setTimeout(()=
 $('sq').onclick=e=>{const b=e.target.closest('[data-q]');if(b)mut(sel,d=>{d.sleepQ=d.sleepQ===+b.dataset.q?null:+b.dataset.q})};
 // öğün
 let chosen=null;
-$('presets').innerHTML=FOODS.map((f,i)=>`<button type="button" class="chip" data-f="${i}">${esc(f[0])}</button>`).join('');
+$('presets').innerHTML=FOODS.map((f,i)=>`<button type="button" class="chip" data-f="${i}">${foodArt(f[0],30)}${esc(f[0])}</button>`).join('');
 function fillFood(){if(!chosen)return;const m=+$('mp').value||1;$('mn').value=chosen[0];$('mk').value=Math.round(chosen[1]*m);$('mpr').value=+(chosen[2]*m).toFixed(1);$('mc').value=+(chosen[3]*m).toFixed(1);$('mf').value=+(chosen[4]*m).toFixed(1)}
 $('presets').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;chosen=FOODS[+b.dataset.f];$('mt').value=chosen[5];$('mp').value=1;fillFood();document.querySelectorAll('#presets .chip').forEach(c=>c.classList.toggle('on',c===b))};
 $('mp').addEventListener('input',fillFood);
@@ -855,7 +903,7 @@ drawRestChips();
 function frequentFoods(){const m={},from=add(TODAY(),-60);
   for(const k in S.days){if(k<from)continue;for(const x of S.days[k].meals){const n=x.name;(m[n]||(m[n]={n,c:0,x}));m[n].c++;if(x.at>=m[n].x.at)m[n].x=x}}
   return Object.values(m).filter(v=>v.c>=2).sort((a,b)=>b.c-a.c).slice(0,10)}
-function renderFavs(){const f=frequentFoods();$('favW').hidden=!f.length;$('favs').innerHTML=f.map((v,i)=>`<button type="button" class="chip" data-fv="${i}">${esc(v.n)} <small>${v.c}×</small></button>`).join('');$('favs')._d=f}
+function renderFavs(){const f=frequentFoods();$('favW').hidden=!f.length;$('favs').innerHTML=f.map((v,i)=>`<button type="button" class="chip" data-fv="${i}">${foodArt(v.n,30)}${esc(v.n)} <small>${v.c}×</small></button>`).join('');$('favs')._d=f}
 $('favs').onclick=e=>{const b=e.target.closest('[data-fv]');if(!b)return;const x=$('favs')._d[+b.dataset.fv].x;chosen=[x.name,x.kcal,x.p,x.c,x.f,x.t];$('mt').value=x.t;$('mp').value=1;fillFood();document.querySelectorAll('#presets .chip').forEach(c=>c.classList.remove('on'))};
 
 // --- barkod
@@ -946,7 +994,7 @@ function renderWeek(){const t=TODAY(),ws=weekStart(t),pws=add(ws,-7);
   const a=stat(cur),b=stat(prev),wc=a.w&&b.w?a.w-b.w:null;
   const ss=sessions(),gains=[];ALLEX.forEach(n=>{const x=ss.filter(s=>s.name===n&&s.kg);const nw=x.filter(s=>s.k>=ws),od=x.filter(s=>s.k<ws);if(nw.length&&od.length){const d=Math.max(...nw.map(s=>s.kg))-Math.max(...od.map(s=>s.kg));if(d>0)gains.push([n,d])}});
   gains.sort((p,q)=>q[1]-p[1]);
-  $('wk').innerHTML=`<h3>Bu hafta${new Date().getDay()===0?' (haftalık rapor)':''}</h3><div class="kpis" style="margin:0"><div><div class="num">${a.tr} <span style="font-size:.5em">/ 4</span></div><small>antrenman${b.tr?' · geçen hafta '+b.tr:''}</small></div><div><div class="num">${a.kc?fmt(a.kc):'–'}</div><small>ort. kcal / gün</small></div><div><div class="num">${a.pr?fmt(a.pr)+' g':'–'}</div><small>ort. protein / gün</small></div><div><div class="num">${wc!=null?(wc>=0?'+':'−')+fmt(Math.abs(wc),1):'–'}</div><small>kg, geçen haftaya göre</small></div></div>`+
+  $('wkSum').innerHTML=`<h3>Bu hafta${new Date().getDay()===0?' (haftalık rapor)':''}</h3><div class="kpis" style="margin:0"><div><div class="num">${a.tr} <span style="font-size:.5em">/ 4</span></div><small>antrenman${b.tr?' · geçen hafta '+b.tr:''}</small></div><div><div class="num">${a.kc?fmt(a.kc):'–'}</div><small>ort. kcal / gün</small></div><div><div class="num">${a.pr?fmt(a.pr)+' g':'–'}</div><small>ort. protein / gün</small></div><div><div class="num">${wc!=null?(wc>=0?'+':'−')+fmt(Math.abs(wc),1):'–'}</div><small>kg, geçen haftaya göre</small></div></div>`+
     `<p>${gains.length?'En çok gelişen: '+esc(gains[0][0])+' +'+fmt(gains[0][1],1)+' kg.':'Bu hafta ağırlık artışı henüz yok.'} ${a.tr>=4?'Haftalık antrenman hedefin tamam.':'Hedefe '+(4-a.tr)+' antrenman kaldı.'}</p>`}
 
 // --- seriler ve rozetler
