@@ -1,0 +1,60 @@
+name: Android test sürümü
+
+# claude/ dallarındaki sürümü, gerçek Ritim'e dokunmadan yanına kurulabilen
+# ayrı bir "Ritim Test" uygulaması olarak derler (farklı paket adı, kendi verisi).
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.RITIM_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Web dosyalarını hazırla ve Android'e aktar
+        run: |
+          npm ci
+          npm run android
+      - name: Paket adını ve uygulama adını test olarak değiştir
+        run: |
+          sed -i 's/applicationId "io.github.h4gi03.ritim"/applicationId "io.github.h4gi03.ritim.test"/' android/app/build.gradle
+          sed -i 's#<string name="app_name">Ritim</string>#<string name="app_name">Ritim Test</string>#; s#<string name="title_activity_main">Ritim</string>#<string name="title_activity_main">Ritim Test</string>#' android/app/src/main/res/values/strings.xml
+          grep -n applicationId android/app/build.gradle
+      - name: Kalıcı anahtar (test sürümü her güncellemede üstüne kurulabilsin)
+        if: ${{ env.HAS_KEY == 'true' }}
+        run: |
+          echo "${{ secrets.RITIM_KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/ritim.jks
+          echo "RITIM_KEYSTORE=$RUNNER_TEMP/ritim.jks" >> $GITHUB_ENV
+      - name: Test APK
+        working-directory: android
+        env:
+          RITIM_KEYSTORE_PASSWORD: ${{ secrets.RITIM_KEYSTORE_PASSWORD }}
+          RITIM_KEY_ALIAS: ritim
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../ritim-test.apk
+      - name: Test indirme sayfasına yükle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test
+          name: Ritim test sürümü
+          prerelease: true
+          make_latest: false
+          body: |
+            Gerçek Ritim'in yanına ayrı bir uygulama olarak kurulur ("Ritim Test"), onun verisine dokunmaz.
+            Dal: ${{ github.ref_name }} · ${{ github.sha }}
+          files: ritim-test.apk

@@ -9,6 +9,7 @@ Kişisel spor, beslenme ve sağlık takip uygulaması.
 - `index.html` uygulamanın tamamı (HTML, CSS, JS tek dosyada). Veriler `localStorage` ve fotoğraflar IndexedDB'de, cihazda.
 - `sw.js`, `manifest.webmanifest`: PWA.
 - `android/`: Capacitor 9 Android projesi. `npm run android` web dosyalarını `www/` içine kopyalayıp senkronlar (Node 24 gerekir).
+- `kutuphane.js`: hareket kütüphanesi (113 hareket: bölge, kaslar, ekipman, fayda, nasıl yapılır). Program üretici ve Hareketler sekmesi bunu kullanır.
 - `privacy.html`: Play Store için gizlilik politikası.
 
 ## İsteğe bağlı servisler
@@ -31,4 +32,4 @@ create policy "kendi yedeğim" on backups for all
 GitHub Secrets: `RITIM_KEYSTORE_BASE64` (yükleme anahtarının base64 hali) ve `RITIM_KEYSTORE_PASSWORD`.
 
 ## Hareket videoları
-`hareket/` klasöründeki kısa döngü videoları [free-exercise-db](https://github.com/yuhonas/free-exercise-db) görsellerinden üretildi (Unlicense, kamu malı).
+`hareket/` klasöründeki kısa döngü videoları (eski 24 hareket webm+mp4, yeni eklenenler sadece mp4) [free-exercise-db](https://github.com/yuhonas/free-exercise-db) görsellerinden üretildi (Unlicense, kamu malı).

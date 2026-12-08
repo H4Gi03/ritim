@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 ve öncesi: Google Drive yedeği. Kayıtlar (localStorage), fotoğraflar (IndexedDB) ve
+     adım geçmişi yedeklenir; önbellekler 25 MB sınırını doldurmasın diye dışarıda kalır. -->
+<full-backup-content>
+        <exclude domain="root" path="app_webview/Default/Service Worker" />
+        <exclude domain="root" path="app_webview/Default/Cache" />
+        <exclude domain="root" path="app_webview/Default/Code Cache" />
+        <exclude domain="root" path="app_webview/Default/GPUCache" />
+</full-backup-content>
