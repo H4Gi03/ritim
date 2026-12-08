@@ -34,6 +34,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Telefona kurulan APK her sürümde aynı kalıcı anahtarla imzalansın (güncellemede veriler silinmesin).
+            if (System.getenv("RITIM_KEYSTORE")) { signingConfig signingConfigs.release }
+        }
         release {
             if (System.getenv("RITIM_KEYSTORE")) { signingConfig signingConfigs.release }
             minifyEnabled true
