@@ -1827,7 +1827,7 @@ async function shareRank(){const x=xpCalc(),r=rankOf(x.tot),code=myCode(),nick=S
   try{await navigator.clipboard.writeText(text);toast('Kodun panoya kopyalandı',null)}catch(e){rkMsg='Kodun: '+code;renderRank()}}
 
 // --- çevrim içi sıralama (Supabase; hesap yok, takma adla). Ayar boşsa bölüm gizlenir. Kurulum: supabase/siralama.sql
-const LBC={url:'',key:''};
+const LBC={url:'https://ktngffdgdwpvuagxvkqk.supabase.co',key:''};
 const LBK='ritim.lb';
 const lbGet=()=>{try{return JSON.parse(localStorage.getItem(LBK)||'null')||{}}catch(e){return {}}};
 const lbSet=o=>{try{localStorage.setItem(LBK,JSON.stringify(o))}catch(e){}};
