@@ -338,6 +338,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
       </ul>
     </div>
     <div class="panel" id="budP" style="margin-bottom:20px"></div>
+    <div class="panel" id="dolP" style="margin-bottom:20px"></div>
     <div class="cols">
       <form class="panel" id="mform">
         <h2>Öğün ekle</h2>
@@ -437,6 +438,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 
   <section class="view" id="v-ilerleme">
     <div class="wk" id="wkSum"></div>
+    <div class="panel" id="rankP" style="margin-bottom:20px"></div>
     <div class="panel" style="margin-bottom:20px"><div class="mhead" style="margin-top:0;flex-wrap:wrap"><h3 style="margin:0">Kas toparlanma haritası</h3><span>Son 3 günün setlerine göre</span></div><svg class="bmap" id="recMap" viewBox="0 0 200 215" role="img" aria-label="Kas toparlanma haritası"></svg><div class="reclist" id="recList"></div><p class="note">Yeşil kaslar hazır, sarı kısmen yorgun, kırmızı hâlâ toparlanıyor. Büyük kaslar 72, küçük kaslar 48 saatte toparlanır.</p></div>
     <div class="kpis" id="kpis"></div>
     <div class="cols" style="margin-bottom:20px">
@@ -1158,16 +1160,19 @@ function weekStreak(){let n=0,ws=weekStart(TODAY());const cnt=w=>{let c=0;for(le
 const ICON=(c,path)=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="${c}"/><path d="${path}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const IC={dumb:'M9 16v8M13 13v14M27 13v14M31 16v8M13 20h14',fire:'M20 9c4 5 8 8 8 14a8 8 0 01-16 0c0-4 2-6 4-8 0 3 1 4 2 5 1-4 0-7 2-11z',drop:'M20 9c5 7 8 11 8 15a8 8 0 01-16 0c0-4 3-8 8-15z',star:'M20 9l3.4 7 7.6 1-5.5 5.3 1.3 7.6L20 26.3 13.2 30l1.3-7.6L9 17l7.6-1z',up:'M12 26l8-8 8 8M20 18v14',cam:'M11 15h4l2-3h6l2 3h4v13H11zM20 25a3 3 0 100-6 3 3 0 000 6z',cal:'M11 13h18v16H11zM11 18h18M16 10v5M24 10v5'};
 function prCount(){let n=0;const best={};for(const s of sessions()){if(!s.kg)continue;if(best[s.name]!=null&&s.kg>best[s.name])n++;best[s.name]=Math.max(best[s.name]||0,s.kg)}return n}
-function renderBadges(){const g=G(),ds=Object.values(S.days),trn=ds.filter(trained).length,sets=sessions().reduce((a,s)=>a+s.done,0),pr=prCount();
+function badgeData(){const g=G(),ds=Object.values(S.days),trn=ds.filter(trained).length,sets=sessions().reduce((a,s)=>a+s.done,0),pr=prCount();
   const prS=streak(d=>sum(d.meals,'p')>=g.prot),logS=streak(d=>d.meals.length>0),wS=streak(d=>d.su3===true),wk=weekStreak();
-  $('streaks').innerHTML=[[wk,'hafta','3+ antrenmanlı hafta serisi'],[prS,'gün','protein hedefi serisi'],[logS,'gün','öğün kaydı serisi'],[wS,'gün','3 L su serisi']].map(x=>`<div><div class="num">${x[0]} <span style="font-size:.45em">${x[1]}</span></div><small>${x[2]}</small></div>`).join('');
   const maxProt=(()=>{let best=0,cur=0;for(const k of Object.keys(S.days).sort()){if(sum(S.days[k].meals,'p')>=g.prot){cur++;best=Math.max(best,cur)}else cur=0}return best})();
   const B=[['İlk antrenman',trn>=1,'1 antrenman','var(--kc)',IC.dumb],['10 antrenman',trn>=10,trn+'/10','var(--kc)',IC.dumb],['50 antrenman',trn>=50,trn+'/50','var(--kc)',IC.dumb],
     ['100 set',sets>=100,sets+'/100','var(--pr)',IC.fire],['1000 set',sets>=1000,sets+'/1000','var(--pr)',IC.fire],
     ['İlk rekor',pr>=1,'ağırlık artışı','var(--ok)',IC.up],['10 rekor',pr>=10,pr+'/10','var(--ok)',IC.up],
     ['Protein haftası',maxProt>=7,'7 gün üst üste','var(--pr)',IC.star],['Su ustası',wS>=7,'7 gün 3 L su','var(--su)',IC.drop],
     ['Disiplin',wk>=4,'4 hafta seri','var(--uy)',IC.cal],['30 gün kayıt',logS>=30,logS+'/30 gün','var(--uy)',IC.cal],['İlk fotoğraf',photoCount>0,'ilerleme fotoğrafı','var(--su)',IC.cam]];
-  $('badges').innerHTML=B.map(b=>`<div class="badge ${b[1]?'':'off'}">${ICON(b[3],b[4])}<b>${b[0]}</b><small>${b[2]}</small></div>`).join('')}
+  return B}
+function renderBadges(){const g=G();
+  const prS=streak(d=>sum(d.meals,'p')>=g.prot),logS=streak(d=>d.meals.length>0),wS=streak(d=>d.su3===true),wk=weekStreak();
+  $('streaks').innerHTML=[[wk,'hafta','3+ antrenmanlı hafta serisi'],[prS,'gün','protein hedefi serisi'],[logS,'gün','öğün kaydı serisi'],[wS,'gün','3 L su serisi']].map(x=>`<div><div class="num">${x[0]} <span style="font-size:.45em">${x[1]}</span></div><small>${x[2]}</small></div>`).join('');
+  $('badges').innerHTML=badgeData().map(b=>`<div class="badge ${b[1]?'':'off'}">${ICON(b[3],b[4])}<b>${b[0]}</b><small>${b[2]}</small></div>`).join('')}
 
 // --- ilerleme fotoğrafları (IndexedDB)
 let photoCount=0,phPose='Ön',phList=[];
@@ -1246,7 +1251,7 @@ $('clOutB').onclick=async()=>{const c=await sb();if(c)await c.auth.signOut();sbU
 
 function renderGbk(){const el=$('gbk');if(!el)return;el.innerHTML=isApp()?`<div class="tban" style="background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:color-mix(in srgb,var(--ok) 45%,transparent)"><p><b>☁️ Google yedeği açık.</b> Kayıtların, programın ve fotoğrafların telefonundaki Google hesabına otomatik yedeklenir (günde bir kez, telefon şarjdayken ve Wi-Fi'deyken). Telefon değişirse aynı Google hesabıyla Ritim'i kurduğunda geri gelir.</p><p class="note" style="margin:0">Telefonda Ayarlar > Google > Yedekleme açık olmalı. Ek bir hesap gerekmez.</p></div>`
   :`<p class="note" style="margin-top:0">Tarayıcıda veriler bu cihazda durur. Android uygulamasında Google yedeği otomatik çalışır.</p>`}
-function renderExtra(){renderMPlan();renderTheme();renderFavs();renderStrength();renderVolume();renderWeek();renderBadges()}
+function renderExtra(){renderMPlan();renderTheme();renderFavs();renderStrength();renderVolume();renderWeek();renderBadges();renderDolap();renderRank()}
 
 // --- beslenme programı
 const mpItems=str=>str.split(' ').map(t=>{let [k,n]=t.split('*');const sb=(S.profile.mpSub||{})[k];if(sb==='-')return null;if(sb&&MPI[sb])k=sb;const f=MPI[k];return {k,n:+n||1,name:f[0],kcal:f[1],p:f[2],c:f[3],f:f[4]}}).filter(Boolean);
@@ -1690,6 +1695,134 @@ Yalnızca şu biçimde JSON döndür, fiyatlar TL cinsinden sayı:
     if(!n)throw new Error('json');S.profile.prices={d:TODAY(),src:'internet',p,note:String(r.note||'').slice(0,300)};save('profile');priceBusy=false;renderBudget();$('budMsg').textContent=n+' ürünün fiyatı güncellendi. '+(r.note?String(r.note).slice(0,200):'')}
   catch(err){priceBusy=false;renderBudget();$('budMsg').textContent=err&&err.status===401?'API anahtarı geçersiz.':err&&err.status===400&&/credit|balance/i.test(err.message||'')?'API hesabında bakiye yok.':'Fiyatlar güncellenemedi, sonra tekrar dene.'}}
 function maybePrices(){const P=S.profile.prices,pd=P&&P.d||PRICE0;if(!priceTried&&getKey()&&(pk(TODAY())-pk(pd))/864e5>30)updatePrices(true)}
+
+// --- dolapta ne var? (internetsiz tarif önerisi)
+Object.assign(ING,{patates:['Patates','kg',30,'Sebze ve meyve'],kiyma:['Kıyma','kg',700,'Protein'],ton:['Ton balığı (160 g kutu)','adet',85,'Protein']});
+const DOLK=['tavuk','tavukbut','kiyma','ton','yumurta','yogurt','sut','peynir','lor','pirinc','bulgur','makarna','yulaf','mercimek','nohut','fasulye','ekmek','patates','sebze','muz','elma','fistik'];
+const DOLN={tavuk:'Tavuk göğsü',tavukbut:'Tavuk but',ton:'Ton balığı',ekmek:'Ekmek',sebze:'Domates, biber',fistik:'Fıstık ezmesi',kiyma:'Kıyma',yumurta:'Yumurta',yogurt:'Yoğurt',sut:'Süt',peynir:'Beyaz peynir',lor:'Lor',pirinc:'Pirinç',bulgur:'Bulgur',makarna:'Makarna',yulaf:'Yulaf',mercimek:'Mercimek',nohut:'Nohut',fasulye:'Kuru fasulye',patates:'Patates',muz:'Muz',elma:'Elma'};
+// [ad, malzemeler (ING birimiyle), yapılışı, kcal, protein, karb, yağ] — 1 porsiyon
+const TARIF=[
+['Menemen','yumurta:3 sebze:.2','Domates ve biberi az yağda sotele, yumurtaları kır, karıştırarak pişir.',300,19,9,21],
+['Yumurta, peynir, domates kahvaltısı','yumurta:3 peynir:.03 sebze:.15 ekmek:.125','Yumurtaları 8 dk haşla; peynir, domates ve 1 dilim ekmekle ye.',423,28,22,24],
+['Lorlu omlet','yumurta:2 lor:.06 sebze:.1','Yumurtayı çırp, lor ve doğranmış biberi ekle, tavada iki yüzünü pişir.',276,21,7,17],
+['Patatesli yumurta','yumurta:2 patates:.2','Küp patatesi az yağla kapağı kapalı yumuşat, yumurtaları üstüne kır.',350,15,34,16],
+['Tavuklu bulgur pilavı','tavuk:.18 bulgur:.07','Tavuğu kuşbaşı doğrayıp kavur, bulguru ve 2 bardak suyu ekle, 15 dk pişir.',497,61,38,11],
+['Tavuk sote ve pirinç pilavı','tavuk:.18 sebze:.2 pirinc:.075','Tavuğu biber ve domatesle sotele, yanına pirinç pilavı yap.',600,60,55,15],
+['Fırında tavuk but ve patates','tavukbut:.3 patates:.25','Baharatlı but ve elma dilim patatesi tepsiye diz, 200°C fırında 40 dk.',560,52,43,19],
+['Cacıklı tavuk dürüm','tavuk:.18 yogurt:.15 sebze:.1 ekmek:.125','Izgara tavuğu cacık ve domatesle ekmeğe sar.',482,69,24,12],
+['Tavuklu nohut','tavuk:.12 nohut:.05','Haşlanmış nohutu kavrulmuş tavuk ve salçayla 15 dk pişir.',380,47,30,8],
+['Mercimek çorbası ve ekmek','mercimek:.05 ekmek:.125','Mercimeği soğan ve havuçla 25 dk kaynat, blenderdan geçir.',225,11,36,5],
+['Mercimek köftesi','mercimek:.06 bulgur:.05 sebze:.1','Mercimeği haşla, sıcakken bulguru ekle, salça ve yeşillikle yoğur.',380,18,68,4],
+['Mercimekli bulgur ve yoğurt','mercimek:.04 bulgur:.06 yogurt:.2','Mercimeği yarı haşla, bulguru ekleyip pilav yap, yoğurtla ye.',430,23,66,8],
+['Kuru fasulye ve pilav','fasulye:.07 pirinc:.075','Akşamdan ıslattığın fasulyeyi salçayla 1 saat pişir, yanına pilav.',490,18,81,11],
+['Nohut yemeği ve bulgur','nohut:.07 bulgur:.07','Islatılmış nohutu salçalı suyla pişir, yanına bulgur pilavı.',470,20,78,10],
+['Ton balıklı makarna','ton:1 makarna:.08 sebze:.1','Makarnayı haşla, süzülmüş ton balığı ve domatesle karıştır.',445,41,62,4],
+['Ton balıklı salata','ton:1 sebze:.3 ekmek:.125','Doğranmış sebzeye ton balığı, limon ve bir çay kaşığı zeytinyağı ekle.',320,34,25,7],
+['Kıymalı makarna','kiyma:.1 makarna:.08 sebze:.1','Kıymayı domatesle kavur, haşlanmış makarnayla karıştır.',555,30,60,22],
+['Izgara köfte ve bulgur','kiyma:.12 bulgur:.07','Kıymayı soğan ve baharatla yoğur, tavada ya da fırında pişir.',500,28,44,24],
+['Kıymalı patates','kiyma:.1 patates:.25 sebze:.1','Kıymayı kavur, küp patates ve salçalı suyla 25 dk pişir.',465,25,49,19],
+['Yulaf lapası','yulaf:.06 sut:.25 muz:.15','Yulafı sütle 5 dk pişir, üstüne muz dilimle.',445,17,79,8],
+['Fıstık ezmeli yulaf','yulaf:.06 sut:.25 fistik:.016','Yulafı sütle pişir, bir yemek kaşığı fıstık ezmesi ekle.',435,20,55,16],
+['Yoğurtlu meyve kasesi','yogurt:.2 muz:.15 yulaf:.03','Yoğurdun üstüne muz ve çiğ yulaf ekle.',337,12,50,8],
+['Elmalı lor kasesi','lor:.1 elma:.18','Loru tarçınla ez, küp doğranmış elmayla karıştır.',195,12,28,4],
+['Peynirli tost ve ayran','ekmek:.25 peynir:.05 yogurt:.15','İki dilim ekmeğe peynir koyup tavada kızart, ayranla iç.',404,19,37,20],
+['Haşlanmış yumurta ve yoğurt','yumurta:2 yogurt:.2','Hızlı ara öğün: 2 yumurta haşla, bir kase yoğurtla ye.',276,20,10,17]
+].map(([n,ing,how,kcal,p,c,f])=>({n,how,kcal,p,c,f,ing:Object.fromEntries(ing.split(' ').map(t=>{const [k,v]=t.split(':');return [k,+v]}))}));
+const mealByHour=()=>{const h=new Date().getHours();return h<11?'Kahvaltı':h<15?'Öğle':h<18?'Ara öğün':'Akşam'};
+let dolRes=[],dolAI=[],dolBusy=false,dolMsg='';
+function dolapList(){const have=new Set(S.profile.dolap||[]),d=get(sel),g=GD(sel),rem=Math.round(g.kcal-sum(d.meals,'kcal'));
+  return TARIF.map(r=>{const miss=Object.keys(r.ing).filter(k=>!have.has(k));let q=1;if(rem<r.kcal)q=Math.max(.5,Math.floor(Math.max(0,rem)/r.kcal*4)/4);
+    const cost=Object.keys(r.ing).reduce((a,k)=>a+r.ing[k]*price(k),0)*q;return {...r,miss,q,cost}})
+   .filter(r=>r.miss.length<=1&&r.miss.length<Object.keys(r.ing).length).sort((a,b)=>a.miss.length-b.miss.length||b.p/b.kcal-a.p/a.kcal).slice(0,8)}
+function renderDolap(){const el=$('dolP');if(!el)return;const have=new Set(S.profile.dolap||[]),d=get(sel),g=GD(sel),rem=Math.round(g.kcal-sum(d.meals,'kcal')),remP=Math.round(g.prot-sum(d.meals,'p'));
+  dolRes=have.size?dolapList():[];
+  el.innerHTML=`<div class="mhead" style="margin-top:0;flex-wrap:wrap"><h2 style="margin:0">Dolapta ne var?</h2><span>Evdekileri seç, sana uyan yemeği bulayım</span></div>
+  <p class="note" style="margin-top:4px">Tuz, baharat, soğan, salça ve yağ evde var sayılır. Bugün kalan: <b>${fmt(Math.max(0,rem))} kcal</b>, <b>${fmt(Math.max(0,remP))} g protein</b>.</p>
+  <div class="chips" style="margin-top:10px">${DOLK.map(k=>`<button type="button" class="chip ${have.has(k)?'on':''}" data-dk="${k}">${esc(DOLN[k]||ING[k][0])}</button>`).join('')}</div>
+  ${have.size?`<div class="q" style="margin-top:8px"><button type="button" class="btn g" id="dolClr">Seçimi temizle</button>${getKey()?`<button type="button" class="btn g" id="dolAsk">${dolBusy?'Claude düşünüyor…':'Claude\'dan başka fikir al'}</button>`:''}</div>`:''}
+  ${!have.size?'<p class="note">Evde olan malzemelere dokun; seçimin hatırlanır.</p>':dolRes.length?`<ul class="list sugg" style="margin-top:6px">${dolRes.map((r,i)=>`<li><div><b>${esc(r.n)}</b>${r.q!==1?` <small>×${fmt(r.q,2)} porsiyon</small>`:''} ${r.miss.length?`<span class="pill no">eksik: ${esc(DOLN[r.miss[0]]||ING[r.miss[0]][0])}</span>`:'<span class="pill ok">hepsi evde</span>'}<div class="m">${fmt(r.kcal*r.q)} kcal · P ${fmt(r.p*r.q)} g · yaklaşık ${fmt(r.cost)} TL</div><div class="m">${esc(r.how)}</div></div><button type="button" class="btn g" data-dr="${i}">Ekle</button></li>`).join('')}</ul>`:'<p class="note">Bu malzemelerle hazır tarifim yok. Bir iki malzeme daha seç'+(getKey()?' ya da Claude\'a sor.':'.')+'</p>'}
+  ${dolMsg?`<p class="note">${esc(dolMsg)}</p>`:''}
+  ${dolAI.length?`<h3 style="margin:14px 0 0">Claude'un önerileri</h3><ul class="list sugg">${dolAI.map((x,i)=>`<li><div><b>${esc(x.name)}</b><div class="m">${fmt(x.kcal)} kcal · P ${fmt(x.p)} g</div><div class="m">${esc(x.detail)}</div></div><button type="button" class="btn g" data-da="${i}">Ekle</button></li>`).join('')}</ul>`:''}`}
+$('dolP').addEventListener('click',async e=>{const c=e.target.closest('[data-dk]');
+  if(c){const s=new Set(S.profile.dolap||[]),k=c.dataset.dk;s.has(k)?s.delete(k):s.add(k);S.profile.dolap=[...s];dolAI=[];dolMsg='';save('profile');renderDolap();return}
+  if(e.target.closest('#dolClr')){S.profile.dolap=[];dolAI=[];dolMsg='';save('profile');renderDolap();return}
+  const r=e.target.closest('[data-dr]');if(r){const x=dolRes[+r.dataset.dr],n=x.q;mut(sel,d=>d.meals.push({id:uid(),t:mealByHour(),name:(x.n+(n!==1?' ×'+fmt(n,2):'')).slice(0,60),kcal:Math.round(x.kcal*n),p:+(x.p*n).toFixed(1),c:+(x.c*n).toFixed(1),f:+(x.f*n).toFixed(1),at:Date.now()}));toast(x.n+' eklendi',null);return}
+  const a=e.target.closest('[data-da]');if(a){const x=dolAI[+a.dataset.da];mut(sel,d=>d.meals.push({id:uid(),t:mealByHour(),name:x.name.slice(0,60),kcal:x.kcal,p:x.p,c:x.c,f:x.f,at:Date.now()}));toast(x.name+' eklendi',null);return}
+  if(e.target.closest('#dolAsk')&&!dolBusy){const d=get(sel),g=GD(sel),items=(S.profile.dolap||[]).map(k=>DOLN[k]||ING[k][0]).join(', ');
+    dolBusy=true;dolMsg='';renderDolap();
+    try{const r=await askClaudeText(`Evde şunlar var: ${items}. Ayrıca tuz, baharat, soğan, salça ve yağ var. Kişi yağ yakıp kas korumaya çalışıyor.
+Bugün kalan: ${Math.max(0,Math.round(g.kcal-sum(d.meals,'kcal')))} kcal, ${Math.max(0,Math.round(g.prot-sum(d.meals,'p')))} g protein. Şimdi ${mealByHour().toLowerCase()} zamanı.
+Sadece bu malzemelerle yapılabilen, Türk mutfağından, ucuz ve kolay 3 tarif öner. detail alanına miktarları ve 1-2 cümlelik yapılışını yaz. Yalnızca JSON döndür:
+{"suggestions":[{"name":"Tavuklu bulgur pilavı","detail":"150 g tavuk, 70 g bulgur. Tavuğu kavur, bulguru ve suyu ekle, 15 dk pişir.","kcal":500,"p":50,"c":40,"f":10}]}`);
+      dolAI=(Array.isArray(r&&r.suggestions)?r.suggestions:[]).slice(0,4).map(x=>({name:String(x.name||'Öneri'),detail:String(x.detail||''),kcal:Math.round(+x.kcal||0),p:+(+x.p||0).toFixed(1),c:+(+x.c||0).toFixed(1),f:+(+x.f||0).toFixed(1)}));
+      if(!dolAI.length)dolMsg='Claude öneri veremedi.'}
+    catch(err){dolMsg=err&&err.status===401?'API anahtarı geçersiz.':'Öneri alınamadı, tekrar dene.'}
+    dolBusy=false;renderDolap()}});
+
+// --- puan ve rank
+const RANKS=[[0,'Çaylak','#a3a8b0'],[400,'Demir','#8d96a3'],[1200,'Bronz','#c07a42'],[3000,'Gümüş','#aeb8c4'],[6000,'Altın','#f2ab12'],[10000,'Platin','#2fb5bd'],[16000,'Elmas','#5b8cff'],[25000,'Usta','#a07ae0'],[40000,'Efsane','#ff5a3c']];
+const XPR=[['Antrenman günü',50],['Tamamlanan her set',2],['Yeni ağırlık rekoru',25],['Protein hedefini tutturmak',15],['Kaloriyi hedefin ±%10 içinde tutmak',10],['Öğünlerini kaydetmek',5],['3 L su',5],['Sabah formu',3],['Kilo kaydı',3],['Adım hedefi',10],['3+ antrenmanlı hafta',40],['Her rozet',30]];
+let _xp=null,_xpv=-1;
+function xpCalc(){if(_xpv===SV&&_xp)return _xp;const g=G(),sg=S.profile.stepGoal||8000,ws=weekStart(TODAY()),setsBy={};
+  for(const s of sessions())setsBy[s.k]=(setsBy[s.k]||0)+s.done;
+  let tot=0,wk=0;const wks={};
+  for(const k of Object.keys(S.days)){if(k>TODAY())continue;const d=S.days[k];let x=0;const tr=trained(d),kc=sum(d.meals,'kcal');
+    if(tr){x+=50;const w=weekStart(k);wks[w]=(wks[w]||0)+1}
+    x+=(setsBy[k]||0)*2;
+    if(d.meals.length){x+=5;if(sum(d.meals,'p')>=g.prot)x+=15;if(Math.abs(kc-g.kcal)<=g.kcal*.1)x+=10}
+    if(d.su3===true)x+=5;if(d.ci)x+=3;if(d.weight)x+=3;if(d.steps&&d.steps>=sg)x+=10;
+    tot+=x;if(k>=ws)wk+=x}
+  for(const w in wks)if(wks[w]>=3){tot+=40;if(w===ws)wk+=40}
+  const pr=prCount();tot+=pr*25;wk+=weekExtra().pr*25;
+  const bd=badgeData().filter(b=>b[1]).length;tot+=bd*30;
+  _xp={tot,wk,pr,bd};_xpv=SV;return _xp}
+function rankOf(xp){let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;const lo=RANKS[i][0],hi=i<RANKS.length-1?RANKS[i+1][0]:null,pct=hi?(xp-lo)/(hi-lo):1;
+  const div=i===0||!hi?'':[' III',' II',' I'][Math.min(2,Math.floor(pct*3))];return {i,name:RANKS[i][1]+div,base:RANKS[i][1],col:RANKS[i][2],pct,next:hi,lo}}
+const shield=(col,sz=72,i=0)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v16c0 14-9 23-22 28C17 51 8 42 8 28V12z" fill="${col}"/><path d="M30 10l16 6v12c0 10-6 17-16 21-10-4-16-11-16-21V16z" fill="#ffffff26"/>${i>=4?'<path d="M30 18l3.5 7.2 7.9 1.1-5.7 5.6 1.4 7.9L30 36.1l-7.1 3.7 1.4-7.9-5.7-5.6 7.9-1.1z" fill="#fff"/>':`<text x="30" y="37" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Archivo, Arial Narrow, sans-serif">${i+1}</text>`}</svg>`;
+// arkadaş kodu: sunucusuz, kodu paylaşırsın; arkadaşın ekler ve puanlarınız yan yana görünür
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const chk=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36).slice(-4)};
+function myCode(){const x=xpCalc(),body=b64u(JSON.stringify({n:(S.profile.nick||'Ritimci').slice(0,20),x:x.tot,w:x.wk,ws:weekStart(TODAY()),t:TODAY()}));return 'RTM1.'+body+'.'+chk(body)}
+function readCode(txt){const m=String(txt).match(/RTM1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)/);if(!m||chk(m[1])!==m[2])return null;try{const o=JSON.parse(ub64(m[1]));if(typeof o.n!=='string'||!(o.x>=0))return null;return {n:o.n.slice(0,20),x:Math.round(o.x),w:Math.round(o.w||0),ws:String(o.ws||''),t:String(o.t||'')}}catch(e){return null}}
+let rkMsg='';
+function renderRank(){const el=$('rankP');if(!el)return;const x=xpCalc(),r=rankOf(x.tot),P=S.profile,ws=weekStart(TODAY());
+  if(P.rankSeen==null){P.rankSeen=r.i;save('profile')}else if(r.i>P.rankSeen){P.rankSeen=r.i;save('profile');setTimeout(()=>celebrate('🎖️ Yeni rank: '+r.base+'! Toplam '+fmt(x.tot)+' puan.'),400)}
+  const fr=(P.friends||[]).map(f=>({...f,me:false,wk:f.ws===ws?f.w:0})),all=[{n:(P.nick||'Sen')+' (sen)',x:x.tot,wk:x.wk,me:true},...fr].sort((a,b)=>b.wk-a.wk||b.x-a.x);
+  el.innerHTML=`<div class="mhead" style="margin-top:0;flex-wrap:wrap"><h3 style="margin:0">Rankın</h3><span>Puanlar kayıtlarından hesaplanır</span></div>
+  <div style="display:flex;gap:16px;align-items:center;margin-top:10px">${shield(r.col,76,r.i)}<div style="flex:1;min-width:0"><div style="font-size:28px;font-weight:800;color:${r.col}">${esc(r.name)}</div><div>${fmt(x.tot)} puan · bu hafta +${fmt(x.wk)}</div>
+  <div class="meter" style="margin-top:8px"><i style="width:${Math.round(r.pct*100)}%;background:${r.col}"></i></div><small class="note" style="margin:0">${r.next?fmt(r.next-x.tot)+' puan sonra '+RANKS[r.i+1][1]:'En üst rank. Efsanesin.'}</small></div></div>
+  <div class="q" style="margin-top:12px;align-items:flex-end"><div style="flex:1 1 160px"><label for="rkNick">Takma adın</label><input id="rkNick" maxlength="20" value="${esc(P.nick||'')}" placeholder="ör. Demir Bilek"></div><button type="button" class="btn k" id="rkShare">Rankımı paylaş</button></div>
+  <h3 style="margin:16px 0 6px">Arkadaşlarınla yarış</h3>
+  <ul class="list sugg">${all.map((f,i)=>{const fr2=rankOf(f.x);return `<li><div style="display:flex;gap:10px;align-items:center">${shield(fr2.col,34,fr2.i)}<div><b>${i+1}. ${esc(f.n)}</b><div class="m">${esc(fr2.name)} · ${fmt(f.x)} puan · bu hafta +${fmt(f.wk)}${!f.me&&f.t?' · '+pk(f.t).getDate()+' '+MN[pk(f.t).getMonth()]+' güncel':''}</div></div></div>${f.me?'':`<button type="button" class="btn g" data-rf="${esc(f.n)}" aria-label="${esc(f.n)} listeden çıkar">Çıkar</button>`}</li>`}).join('')}</ul>
+  <div class="q" style="margin-top:8px"><input id="rkCode" placeholder="Arkadaşının paylaştığı kodu yapıştır (RTM1…)" style="flex:1 1 200px;width:auto"><button type="button" class="btn g" id="rkAdd">Ekle</button></div>
+  ${rkMsg?`<p class="note">${esc(rkMsg)}</p>`:''}
+  <p class="note">Sıralama bu haftanın puanına göre. Arkadaşın yeni kodunu paylaştıkça puanı güncellenir. Hesap ya da sunucu yok; kod sadece takma adını ve puanını taşır.</p>
+  <details style="margin-top:8px"><summary>Puan nasıl kazanılır?</summary><ul class="mp-tips">${XPR.map(p=>`<li>${p[0]}: <b>+${p[1]}</b></li>`).join('')}</ul><p class="note">Ranklar: ${RANKS.map(r=>r[1]+' '+fmt(r[0])).join(' · ')}</p></details>`}
+$('rankP').addEventListener('change',e=>{if(e.target.id==='rkNick'){S.profile.nick=e.target.value.trim().slice(0,20);save('profile');renderRank()}});
+$('rankP').addEventListener('click',e=>{
+  if(e.target.closest('#rkAdd')){const f=readCode($('rkCode').value);if(!f){rkMsg='Kod okunamadı. Arkadaşının paylaştığı mesajı olduğu gibi yapıştır.';renderRank();return}
+    if(myCode().split('.')[1]===$('rkCode').value.match(/RTM1\.([A-Za-z0-9_-]+)/)[1]){rkMsg='Bu senin kendi kodun.';renderRank();return}
+    const L=(S.profile.friends||[]).filter(x=>x.n!==f.n);L.push(f);S.profile.friends=L.slice(-30);rkMsg=f.n+' eklendi.';save('profile');renderRank();return}
+  const rf=e.target.closest('[data-rf]');if(rf){S.profile.friends=(S.profile.friends||[]).filter(x=>x.n!==rf.dataset.rf);save('profile');rkMsg='';renderRank();return}
+  if(e.target.closest('#rkShare'))shareRank()});
+async function shareRank(){const x=xpCalc(),r=rankOf(x.tot),code=myCode(),nick=S.profile.nick||'Ritimci';
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,1080,1350);gr.addColorStop(0,'#1a1220');gr.addColorStop(1,'#0d0f12');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
+  g.fillStyle='#ff5a3c';g.font='800 90px Archivo, Arial Narrow, sans-serif';g.fillText('Ritim',80,160);
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(shield(r.col,420,r.i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));
+  await new Promise(res=>{img.onload=res;img.onerror=res});try{g.drawImage(img,330,240,420,420)}catch(e){}
+  g.textAlign='center';g.fillStyle=r.col;g.font='800 110px Archivo, Arial Narrow, sans-serif';g.fillText(r.name,540,800);
+  g.fillStyle='#f4efe8';g.font='600 52px Inter, sans-serif';g.fillText(nick,540,880);
+  g.fillStyle='#bdb5ab';g.font='500 40px Inter, sans-serif';g.fillText(fmt(x.tot)+' puan · bu hafta +'+fmt(x.wk),540,950);
+  g.fillStyle='#ffffff14';g.beginPath();g.roundRect(140,1000,800,22,11);g.fill();g.fillStyle=r.col;g.beginPath();g.roundRect(140,1000,Math.max(22,800*r.pct),22,11);g.fill();
+  g.fillStyle='#9aa0a8';g.font='500 32px Inter, sans-serif';g.fillText(r.next?fmt(r.next-x.tot)+' puan sonra '+RANKS[r.i+1][1]:'En üst rank',540,1080);
+  g.fillStyle='#f4efe8';g.font='700 44px Inter, sans-serif';g.fillText('Benimle yarış!',540,1170);g.fillStyle='#bdb5ab';g.font='500 32px Inter, sans-serif';g.fillText('Kodumu Ritim\'de İlerleme > Rankın bölümüne ekle',540,1220);
+  g.fillStyle='#9aa0a8';g.font='500 30px Inter, sans-serif';g.fillText('h4gi03.github.io/ritim',540,1290);g.textAlign='left';
+  const text=`Ritim'de rankım: ${r.name} (${fmt(x.tot)} puan). Benimle yarışmak için bu kodu Ritim'de İlerleme > Rankın bölümüne yapıştır:\n${code}\nhttps://h4gi03.github.io/ritim/`;
+  const blob=await new Promise(res=>c.toBlob(res,'image/png')),f=new File([blob],'ritim-rank.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text,title:'Ritim rankım'});return}if(navigator.share){await navigator.share({text,title:'Ritim rankım'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('Kodun panoya kopyalandı',null)}catch(e){rkMsg='Kodun: '+code;renderRank()}}
 
 /* ---------- açılış ---------- */
 const c0=readCache();
