@@ -13,6 +13,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.RITIM_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,7 +34,7 @@ jobs:
           sed -i 's#<string name="app_name">Ritim</string>#<string name="app_name">Ritim Test</string>#; s#<string name="title_activity_main">Ritim</string>#<string name="title_activity_main">Ritim Test</string>#' android/app/src/main/res/values/strings.xml
           grep -n applicationId android/app/build.gradle
       - name: Kalıcı anahtar (test sürümü her güncellemede üstüne kurulabilsin)
-        if: ${{ secrets.RITIM_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.HAS_KEY == 'true' }}
         run: |
           echo "${{ secrets.RITIM_KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/ritim.jks
           echo "RITIM_KEYSTORE=$RUNNER_TEMP/ritim.jks" >> $GITHUB_ENV
