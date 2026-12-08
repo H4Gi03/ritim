@@ -943,7 +943,7 @@ $('pex').addEventListener('click',e=>{const nb=e.target.closest('[data-exi]');if
   const rb=e.target.closest('[data-rpe]');if(rb){const [i,v]=rb.dataset.rpe.split(':').map(Number);mut(sel,d=>{const p=ensureProg(d);const x=p.ex[i]||(p.ex[i]={done:[],kg:null});x.rpe=x.rpe===v?null:v});return}
   const sb=e.target.closest('[data-ssi]');if(sb){const i=+sb.dataset.ssi,pd=curDay();editPlan(p=>{const x=p.days[pd-1].ex[i];if(x)x.ss=!x.ss});return}
   const b=e.target.closest('[data-set]');if(!b)return;if(lpFired){lpFired=false;return}const i=+b.dataset.ex,j=+b.dataset.set;let pr=null;
-  mut(sel,d=>{const p=ensureProg(d);const v=dayView(p.day,p);const x=p.ex[i]||(p.ex[i]={done:[],kg:null});x.done[j]=!x.done[j];for(let q=0;q<x.done.length;q++)x.done[q]=!!x.done[q];
+  mut(sel,d=>{const p=ensureProg(d);const v=dayView(p.day,p);const x=p.ex[i]||(p.ex[i]={done:[],kg:null});x.done[j]=!x.done[j];if(x.done[j])(x.tm||(x.tm=[]))[j]=Date.now();for(let q=0;q<x.done.length;q++)x.done[q]=!!x.done[q];
     if(x.done[j]){if(!(v[i]&&v[i].ss))setTimeout(startRest,0);if(x.kg&&!x.pr&&v[i])pr=[v[i].n,x.kg,v[i].r[j]]}});
   if(pr&&checkPR(...pr))mut(sel,d=>{d.prog.ex[i].pr=1})});
 $('pex').addEventListener('change',e=>{const i=e.target.dataset.kg;if(i==null)return;mut(sel,d=>{const p=ensureProg(d);const x=p.ex[i]||(p.ex[i]={done:[],kg:null});x.kg=numOrNull(e.target.value)})});
@@ -1761,19 +1761,27 @@ Sadece bu malzemelerle yapılabilen, Türk mutfağından, ucuz ve kolay 3 tarif 
 
 // --- puan ve rank
 const RANKS=[[0,'Çaylak','#a3a8b0'],[400,'Demir','#8d96a3'],[1200,'Bronz','#c07a42'],[3000,'Gümüş','#aeb8c4'],[6000,'Altın','#f2ab12'],[10000,'Platin','#2fb5bd'],[16000,'Elmas','#5b8cff'],[25000,'Usta','#a07ae0'],[40000,'Efsane','#ff5a3c']];
-const XPR=[['Antrenman günü',50],['Tamamlanan her set',2],['Yeni ağırlık rekoru',25],['Protein hedefini tutturmak',15],['Kaloriyi hedefin ±%10 içinde tutmak',10],['Öğünlerini kaydetmek',5],['3 L su',5],['Sabah formu',3],['Kilo kaydı',3],['Adım hedefi',10],['3+ antrenmanlı hafta',40],['Her rozet',30]];
+const XPR=[['Antrenman günü (en az 6 set ya da 20 dk kardiyo)',50],['Her set (gerçek zamanlı işaretlenen, günde en çok 30)',2],['Gerçekçi ağırlık rekoru (günde en çok 3)',25],['Protein hedefini tutturmak',15],['Kaloriyi hedefin ±%10 içinde tutmak',10],['Öğünlerini kaydetmek',5],['3 L su',5],['Sabah formu',3],['Kilo kaydı',3],['Adım hedefi (telefonun sayacından 10, elle yazılırsa 3)',10],['3+ antrenmanlı hafta',40],['Her rozet',30]];
+// hileye karşı: setler gerçek zamanlı işaretlenmeli (40 sn ara), günlük tavan, gerçekçi rekor, otomatik adım
+const XP_DAY=150,XP_SETMAX=30,XP_V3='2026-12-09';
+function daySets(k,d){if(!d.prog||!d.prog.ex)return 0;const ts=[];let legacy=0;
+  for(const e of d.prog.ex){if(!e||!e.done)continue;e.done.forEach((v,j)=>{if(!v||(e.st&&e.st[j]==='i'))return;const t=e.tm&&e.tm[j];if(t)ts.push(t);else if(k<XP_V3)legacy++})}
+  ts.sort((a,b)=>a-b);let n=0,last=-1e15;for(const t of ts)if(t-last>=40000){n++;last=t}
+  return Math.min(XP_SETMAX,n+legacy)}
+function fairPRs(){const best={},out={};for(const s of sessions()){if(!s.kg)continue;const b=best[s.name];
+  if(b!=null&&s.kg>b){if(s.kg<=b*1.15+2.5){out[s.k]=Math.min(3,(out[s.k]||0)+1);best[s.name]=s.kg}}else if(b==null)best[s.name]=s.kg}return out}
 let _xp=null,_xpv=-1;
-function xpCalc(){if(_xpv===SV&&_xp)return _xp;const g=G(),sg=S.profile.stepGoal||8000,ws=weekStart(TODAY()),setsBy={};
-  for(const s of sessions())setsBy[s.k]=(setsBy[s.k]||0)+s.done;
-  let tot=0,wk=0;const wks={};
-  for(const k of Object.keys(S.days)){if(k>TODAY())continue;const d=S.days[k];let x=0;const tr=trained(d),kc=sum(d.meals,'kcal');
-    if(tr){x+=50;const w=weekStart(k);wks[w]=(wks[w]||0)+1}
-    x+=(setsBy[k]||0)*2;
+function xpCalc(){if(_xpv===SV&&_xp)return _xp;const g=G(),sg=S.profile.stepGoal||8000,ws=weekStart(TODAY()),prs=fairPRs();
+  let tot=0,wk=0,pr=0;const wks={};
+  for(const k of Object.keys(S.days)){if(k>TODAY())continue;const d=S.days[k];let x=0;const kc=sum(d.meals,'kcal'),ns=daySets(k,d);
+    const real=ns>=6||d.workouts.some(w=>(+w.min||0)>=20);
+    if(real){x+=50;const w=weekStart(k);wks[w]=(wks[w]||0)+1}
+    x+=ns*2;
     if(d.meals.length){x+=5;if(sum(d.meals,'p')>=g.prot)x+=15;if(Math.abs(kc-g.kcal)<=g.kcal*.1)x+=10}
-    if(d.su3===true)x+=5;if(d.ci)x+=3;if(d.weight)x+=3;if(d.steps&&d.steps>=sg)x+=10;
+    if(d.su3===true)x+=5;if(d.ci)x+=3;if(d.weight)x+=3;if(d.steps&&d.steps>=sg)x+=d.stepsA?10:3;
+    x=Math.min(XP_DAY,x)+(prs[k]||0)*25;pr+=prs[k]||0;
     tot+=x;if(k>=ws)wk+=x}
   for(const w in wks)if(wks[w]>=3){tot+=40;if(w===ws)wk+=40}
-  const pr=prCount();tot+=pr*25;wk+=weekExtra().pr*25;
   const bd=badgeData().filter(b=>b[1]).length;tot+=bd*30;
   _xp={tot,wk,pr,bd};_xpv=SV;return _xp}
 function rankOf(xp){let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;const lo=RANKS[i][0],hi=i<RANKS.length-1?RANKS[i+1][0]:null,pct=hi?(xp-lo)/(hi-lo):1;
@@ -1800,7 +1808,7 @@ function renderRank(){const el=$('rankP');if(!el)return;const x=xpCalc(),r=rankO
   ${rkMsg?`<p class="note">${esc(rkMsg)}</p>`:''}
   <p class="note">Sıralama bu haftanın puanına göre. Arkadaşın yeni kodunu paylaştıkça puanı güncellenir. Hesap ya da sunucu yok; kod sadece takma adını ve puanını taşır.</p>
   ${lbHTML()}
-  <details style="margin-top:8px"><summary>Puan nasıl kazanılır?</summary><ul class="mp-tips">${XPR.map(p=>`<li>${p[0]}: <b>+${p[1]}</b></li>`).join('')}</ul><p class="note">Ranklar: ${RANKS.map(r=>r[1]+' '+fmt(r[0])).join(' · ')}</p></details>`}
+  <details style="margin-top:8px"><summary>Puan nasıl kazanılır?</summary><ul class="mp-tips">${XPR.map(p=>`<li>${p[0]}: <b>+${p[1]}</b></li>`).join('')}</ul><p class="note">Hile koruması: bir gün en çok ${XP_DAY} puan getirir (rekorlar hariç). Setler antrenman sırasında işaretlenmeli; aralarında 40 saniyeden az olanlar puan vermez. Bir anda %15'ten fazla artan ağırlık rekor sayılmaz.</p><p class="note">Ranklar: ${RANKS.map(r=>r[1]+' '+fmt(r[0])).join(' · ')}</p></details>`}
 $('rankP').addEventListener('change',e=>{if(e.target.id==='rkNick'){S.profile.nick=e.target.value.trim().slice(0,20);save('profile');renderRank()}});
 $('rankP').addEventListener('click',e=>{
   if(e.target.closest('#rkAdd')){const f=readCode($('rkCode').value);if(!f){rkMsg='Kod okunamadı. Arkadaşının paylaştığı mesajı olduğu gibi yapıştır.';renderRank();return}
@@ -1843,7 +1851,7 @@ async function lbFetch(force){if(!lbOn()||lbBusy||(!force&&Date.now()-lbAt<60000
 async function lbPush(force){const L=lbGet();if(!lbOn()||!L.on||!L.id)return;const x=xpCalc(),ws=weekStart(TODAY()),nick=(S.profile.nick||'').trim();if(nick.length<2)return;
   const sig=[nick,x.tot,x.wk,ws].join('|');if(!force&&L.sig===sig)return;
   try{const res=await lbRpc('submit_score',{p_id:L.id,p_secret:L.sec,p_nick:nick,p_xp:x.tot,p_week_xp:x.wk,p_week:ws});
-    if(res==='ok'){L.sig=sig;lbSet(L);lbAt=0;lbFetch(true)}else if(res==='wait'){clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),25000)}else if(res==='auth'){lbErr='Bu telefonun sıralama kaydı doğrulanamadı.';renderRank()}}
+    if(res==='ok'){L.sig=sig;lbSet(L);lbAt=0;lbFetch(true)}else if(res==='wait'){clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),25000)}else if(res==='jump'){lbErr='Puanın bir anda çok arttığı için sıralamada güncellenmedi. Günler geçtikçe yeniden eşitlenir.';renderRank()}else if(res==='auth'){lbErr='Bu telefonun sıralama kaydı doğrulanamadı.';renderRank()}}
   catch(e){}}
 function lbSchedule(){if(!lbOn()||!lbGet().on)return;clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),3000)}
 function lbHTML(){if(!lbOn())return '';const L=lbGet(),nickOk=(S.profile.nick||'').trim().length>=2;
