@@ -1827,7 +1827,7 @@ async function shareRank(){const x=xpCalc(),r=rankOf(x.tot),code=myCode(),nick=S
   try{await navigator.clipboard.writeText(text);toast('Kodun panoya kopyalandı',null)}catch(e){rkMsg='Kodun: '+code;renderRank()}}
 
 // --- çevrim içi sıralama (Supabase; hesap yok, takma adla). Ayar boşsa bölüm gizlenir. Kurulum: supabase/siralama.sql
-const LBC={url:'https://ktngffdgdwpvuagxvkqk.supabase.co',key:''};
+const LBC={url:'https://ktngffdgdwpvuagxvkqk.supabase.co',key:'sb_publishable_avs0drwTuzfaEVe1Yy74dQ_NrTr4Oq2'};
 const LBK='ritim.lb';
 const lbGet=()=>{try{return JSON.parse(localStorage.getItem(LBK)||'null')||{}}catch(e){return {}}};
 const lbSet=o=>{try{localStorage.setItem(LBK,JSON.stringify(o))}catch(e){}};
@@ -1837,8 +1837,8 @@ function lbHdr(){const h={apikey:LBC.key,'Content-Type':'application/json'};if(/
 async function lbRpc(fn,body){const r=await fetch(LBC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:lbHdr(),body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
 async function lbFetch(force){if(!lbOn()||lbBusy||(!force&&Date.now()-lbAt<60000))return;lbBusy=true;lbAt=Date.now();
   try{const ws=weekStart(TODAY()),q=lbTab==='w'?`&week=eq.${ws}&order=week_xp.desc,xp.desc`:'&order=xp.desc';
-    const r=await fetch(LBC.url+'/rest/v1/siralama_acik?select=kid,nick,xp,week_xp,week'+q+'&limit=50',{headers:lbHdr()});if(!r.ok)throw new Error('http '+r.status);lbData={tab:lbTab,rows:await r.json()};lbErr=''}
-  catch(e){lbErr='Sıralama yüklenemedi. İnternet bağlantını kontrol et.'}
+    const r=await fetch(LBC.url+'/rest/v1/siralama_acik?select=kid,nick,xp,week_xp,week'+q+'&limit=50',{headers:lbHdr()});if(!r.ok){const e=new Error('http');e.st=r.status;throw e}lbData={tab:lbTab,rows:await r.json()};lbErr=''}
+  catch(e){lbErr=e&&e.st===404?'Sıralama sunucusu henüz kurulmamış (tablo yok).':'Sıralama yüklenemedi. İnternet bağlantını kontrol et.'}
   lbBusy=false;renderRank()}
 async function lbPush(force){const L=lbGet();if(!lbOn()||!L.on||!L.id)return;const x=xpCalc(),ws=weekStart(TODAY()),nick=(S.profile.nick||'').trim();if(nick.length<2)return;
   const sig=[nick,x.tot,x.wk,ws].join('|');if(!force&&L.sig===sig)return;
