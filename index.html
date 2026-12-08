@@ -1788,6 +1788,7 @@ function readCode(txt){const m=String(txt).match(/RTM1\.([A-Za-z0-9_-]+)\.([a-z0
 let rkMsg='';
 function renderRank(){const el=$('rankP');if(!el)return;const x=xpCalc(),r=rankOf(x.tot),P=S.profile,ws=weekStart(TODAY());
   if(P.rankSeen==null){P.rankSeen=r.i;save('profile')}else if(r.i>P.rankSeen){P.rankSeen=r.i;save('profile');setTimeout(()=>celebrate('🎖️ Yeni rank: '+r.base+'! Toplam '+fmt(x.tot)+' puan.'),400)}
+  lbSchedule();
   const fr=(P.friends||[]).map(f=>({...f,me:false,wk:f.ws===ws?f.w:0})),all=[{n:(P.nick||'Sen')+' (sen)',x:x.tot,wk:x.wk,me:true},...fr].sort((a,b)=>b.wk-a.wk||b.x-a.x);
   el.innerHTML=`<div class="mhead" style="margin-top:0;flex-wrap:wrap"><h3 style="margin:0">Rankın</h3><span>Puanlar kayıtlarından hesaplanır</span></div>
   <div style="display:flex;gap:16px;align-items:center;margin-top:10px">${shield(r.col,76,r.i)}<div style="flex:1;min-width:0"><div style="font-size:28px;font-weight:800;color:${r.col}">${esc(r.name)}</div><div>${fmt(x.tot)} puan · bu hafta +${fmt(x.wk)}</div>
@@ -1798,6 +1799,7 @@ function renderRank(){const el=$('rankP');if(!el)return;const x=xpCalc(),r=rankO
   <div class="q" style="margin-top:8px"><input id="rkCode" placeholder="Arkadaşının paylaştığı kodu yapıştır (RTM1…)" style="flex:1 1 200px;width:auto"><button type="button" class="btn g" id="rkAdd">Ekle</button></div>
   ${rkMsg?`<p class="note">${esc(rkMsg)}</p>`:''}
   <p class="note">Sıralama bu haftanın puanına göre. Arkadaşın yeni kodunu paylaştıkça puanı güncellenir. Hesap ya da sunucu yok; kod sadece takma adını ve puanını taşır.</p>
+  ${lbHTML()}
   <details style="margin-top:8px"><summary>Puan nasıl kazanılır?</summary><ul class="mp-tips">${XPR.map(p=>`<li>${p[0]}: <b>+${p[1]}</b></li>`).join('')}</ul><p class="note">Ranklar: ${RANKS.map(r=>r[1]+' '+fmt(r[0])).join(' · ')}</p></details>`}
 $('rankP').addEventListener('change',e=>{if(e.target.id==='rkNick'){S.profile.nick=e.target.value.trim().slice(0,20);save('profile');renderRank()}});
 $('rankP').addEventListener('click',e=>{
@@ -1823,6 +1825,38 @@ async function shareRank(){const x=xpCalc(),r=rankOf(x.tot),code=myCode(),nick=S
   const blob=await new Promise(res=>c.toBlob(res,'image/png')),f=new File([blob],'ritim-rank.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text,title:'Ritim rankım'});return}if(navigator.share){await navigator.share({text,title:'Ritim rankım'});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text);toast('Kodun panoya kopyalandı',null)}catch(e){rkMsg='Kodun: '+code;renderRank()}}
+
+// --- çevrim içi sıralama (Supabase; hesap yok, takma adla). Ayar boşsa bölüm gizlenir. Kurulum: supabase/siralama.sql
+const LBC={url:'',key:''};
+const LBK='ritim.lb';
+const lbGet=()=>{try{return JSON.parse(localStorage.getItem(LBK)||'null')||{}}catch(e){return {}}};
+const lbSet=o=>{try{localStorage.setItem(LBK,JSON.stringify(o))}catch(e){}};
+let lbData=null,lbAt=0,lbBusy=false,lbTab='w',lbErr='',lbPushT=null;
+const lbOn=()=>!!(LBC.url&&LBC.key);
+function lbHdr(){const h={apikey:LBC.key,'Content-Type':'application/json'};if(/^eyJ/.test(LBC.key))h.Authorization='Bearer '+LBC.key;return h}
+async function lbRpc(fn,body){const r=await fetch(LBC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:lbHdr(),body:JSON.stringify(body)});if(!r.ok)throw new Error('http '+r.status);return r.json()}
+async function lbFetch(force){if(!lbOn()||lbBusy||(!force&&Date.now()-lbAt<60000))return;lbBusy=true;lbAt=Date.now();
+  try{const ws=weekStart(TODAY()),q=lbTab==='w'?`&week=eq.${ws}&order=week_xp.desc,xp.desc`:'&order=xp.desc';
+    const r=await fetch(LBC.url+'/rest/v1/siralama_acik?select=kid,nick,xp,week_xp,week'+q+'&limit=50',{headers:lbHdr()});if(!r.ok)throw new Error('http '+r.status);lbData={tab:lbTab,rows:await r.json()};lbErr=''}
+  catch(e){lbErr='Sıralama yüklenemedi. İnternet bağlantını kontrol et.'}
+  lbBusy=false;renderRank()}
+async function lbPush(force){const L=lbGet();if(!lbOn()||!L.on||!L.id)return;const x=xpCalc(),ws=weekStart(TODAY()),nick=(S.profile.nick||'').trim();if(nick.length<2)return;
+  const sig=[nick,x.tot,x.wk,ws].join('|');if(!force&&L.sig===sig)return;
+  try{const res=await lbRpc('submit_score',{p_id:L.id,p_secret:L.sec,p_nick:nick,p_xp:x.tot,p_week_xp:x.wk,p_week:ws});
+    if(res==='ok'){L.sig=sig;lbSet(L);lbAt=0;lbFetch(true)}else if(res==='wait'){clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),25000)}else if(res==='auth'){lbErr='Bu telefonun sıralama kaydı doğrulanamadı.';renderRank()}}
+  catch(e){}}
+function lbSchedule(){if(!lbOn()||!lbGet().on)return;clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),3000)}
+function lbHTML(){if(!lbOn())return '';const L=lbGet(),nickOk=(S.profile.nick||'').trim().length>=2;
+  if(!L.on)return `<h3 style="margin:18px 0 6px">Türkiye sıralaması</h3><p class="note" style="margin-top:0">Takma adın ve puanınla herkese açık sıralamaya katıl. Kayıtların, kilon ya da öğünlerin gönderilmez; sadece takma ad ve puan.</p><button type="button" class="btn k" id="lbJoin" ${nickOk?'':'disabled'}>Sıralamaya katıl</button>${nickOk?'':'<p class="note">Önce yukarıya en az 2 harfli bir takma ad yaz.</p>'}`;
+  if(!lbData||lbData.tab!==lbTab)lbFetch(true);else lbFetch(false);
+  const rows=lbData&&lbData.tab===lbTab?lbData.rows:[],me=L.id?L.id.slice(0,8):'';
+  return `<div class="mhead" style="margin:18px 0 6px;flex-wrap:wrap"><h3 style="margin:0">Türkiye sıralaması</h3><div class="chips" style="margin:0"><button type="button" class="chip ${lbTab==='w'?'on':''}" data-lbt="w">Bu hafta</button><button type="button" class="chip ${lbTab==='a'?'on':''}" data-lbt="a">Tüm zamanlar</button></div></div>
+  ${rows.length?`<ul class="list sugg">${rows.map((f,i)=>{const rr=rankOf(f.xp),mine=f.kid===me;return `<li${mine?' style="background:color-mix(in srgb,var(--kc) 12%,transparent);border-radius:10px"':''}><div style="display:flex;gap:10px;align-items:center"><b style="min-width:2em;text-align:right">${i+1}.</b>${shield(rr.col,30,rr.i)}<div><b>${esc(f.nick)}${mine?' (sen)':''}</b><div class="m">${esc(rr.name)} · ${fmt(lbTab==='w'?f.week_xp:f.xp)} puan</div></div></div><span></span></li>`}).join('')}</ul>`:`<p class="note">${lbBusy||!lbData?'Yükleniyor…':'Bu hafta henüz kimse puan almadı. İlk sen ol!'}</p>`}
+  ${lbErr?`<p class="note">${esc(lbErr)}</p>`:''}<p class="note">Puanın kayıt ekledikçe kendiliğinden güncellenir. <button type="button" class="btn g" id="lbLeave" style="min-height:0;padding:4px 10px;font-size:13px">Sıralamadan çık</button></p>`}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#lbJoin')){const L=lbGet();if(!L.id){const a=new Uint8Array(24);crypto.getRandomValues(a);L.id=crypto.randomUUID();L.sec=[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}L.on=true;delete L.sig;lbSet(L);renderRank();await lbPush(true);toast('Sıralamaya katıldın',null);return}
+  if(e.target.closest('#lbLeave')){const L=lbGet();try{if(L.id)await lbRpc('leave_board',{p_id:L.id,p_secret:L.sec})}catch(err){}L.on=false;delete L.sig;lbSet(L);lbAt=0;lbData=null;renderRank();toast('Sıralamadan çıktın',null);return}
+  const t=e.target.closest('[data-lbt]');if(t){lbTab=t.dataset.lbt;lbData=null;renderRank()}});
 
 /* ---------- açılış ---------- */
 const c0=readCache();
