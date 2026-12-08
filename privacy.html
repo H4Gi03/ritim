@@ -1,21 +1,48 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ritim gizlilik politikası</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;color:#16130f;background:#fff}h1{font-size:30px}h2{font-size:20px;margin-top:28px}</style></head>
-<body>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;color:#16130f;background:#fff}h1{font-size:28px}h2{font-size:19px;margin-top:26px}.dolu{background:#fff3c4}</style></head>
+<body><main id="metin">
 <h1>Ritim gizlilik politikası</h1>
-<p>Son güncelleme: 8 Aralık 2026</p>
-<p>Ritim, kişisel spor, beslenme ve sağlık kayıtlarını tutman için yapılmış bir uygulamadır. Bir sunucumuz yoktur ve verilerini toplamayız.</p>
-<h2>Verilerin nerede saklanır</h2>
-<p>Öğün, antrenman, kilo, ölçü, uyku ve su kayıtların ile ilerleme fotoğrafların yalnızca cihazında saklanır. Uygulamayı silersen bu veriler de silinir.</p>
-<h2>İsteğe bağlı özellikler</h2>
-<p><b>Fotoğraftan kalori ve öğün önerisi:</b> Bu özellikleri kendi Anthropic API anahtarınla açarsan, seçtiğin yemek fotoğrafı veya günlük kalan besin değerlerin yanıt üretmek için doğrudan Anthropic'e (api.anthropic.com) gönderilir. Anthropic'in gizlilik politikası geçerlidir.</p>
-<p><b>Barkod okuma:</b> Okunan barkod numarası ürün bilgisini almak için Open Food Facts'e (openfoodfacts.org) gönderilir. Kamera görüntüsü cihazdan çıkmaz.</p>
-<p><b>Sıralama tablosu:</b> "Sıralamaya katıl" dersen yalnızca takma adın, puanın ve rastgele bir cihaz kimliği Ritim'in sıralama sunucusuna (Supabase) gönderilir. Kayıtların, kilon ve öğünlerin gönderilmez. "Sıralamadan çık" dersen kaydın silinir.</p>
-<p><b>Bulut yedekleme:</b> Kendi Supabase projeni bağlarsan kayıtların o projeye yedeklenir. Bu proje senin hesabındadır.</p>
+<p>Sürüm: 2026-12-08</p>
+<p>Ritim, kişisel spor, beslenme ve sağlık kayıtlarını tutman için yapılmış bir uygulamadır. Temel ilkemiz: <b>sağlık verilerin telefonunda kalır.</b> Kişisel verilerinin hangi hukuki sebeple işlendiğini ve KVKK haklarını <a href="kvkk.html">KVKK aydınlatma metninde</a> ayrıntılı bulabilirsin.</p>
+
+<h2>Telefonunda kalanlar</h2>
+<p>Öğün, antrenman, kilo, ölçü, adım, uyku kayıtların ve ilerleme fotoğrafların yalnızca telefonunda saklanır, Ritim sunucusuna gönderilmez. Android'in otomatik yedeği açıksa bu veriler kendi Google hesabına şifreli olarak yedeklenir; bunu telefonunun ayarlarından kapatabilirsin.</p>
+
+<h2>Ritim sunucusuna gidenler</h2>
+<ul>
+<li>Rastgele üretilen bir cihaz kimliği ve gizlilik onaylarının tarihi ile sürümü.</li>
+<li>Premium aboneliğin varsa: Google Play sipariş numarası, ürün, bitiş tarihi. Ödemeyi Google Play alır; <b>kart bilgin bize hiç gelmez.</b></li>
+<li>Günlük yapay zekâ kullanım sayın (günlük limit için) ve güvenlik amacıyla geçici olarak IP adresin.</li>
+<li>Sıralamaya katılırsan takma adın ve puanın. Kayıtların, kilon ve öğünlerin gönderilmez.</li>
+</ul>
+<p>Sunucu Supabase altyapısında, Singapur'daki veri merkezindedir. Uygulama sunucudaki tablolara doğrudan erişemez; her işlem kimlik doğrulaması yapan sunucu fonksiyonundan geçer.</p>
+
+<h2>Premium yapay zekâ özellikleri</h2>
+<p>Fotoğraftan kalori, "Ne yesem?" önerisi, "Dolapta ne var?" fikirleri ve market fiyatı araştırması Claude yapay zekâsı (Anthropic, ABD) ile çalışır. Bu özelliği kullandığında seçtiğin fotoğraf veya ilgili bilgiler (kalan kalori ve besin değerleri, seçtiğin malzemeler, şehrin) Ritim sunucusu üzerinden Anthropic'e iletilir. Ritim sunucusu fotoğrafı ve metni saklamaz. Anthropic bu verileri modellerini eğitmek için kullanmaz. Bu özellik için ayrıca açık rızan istenir.</p>
+<p>Kendi Anthropic API anahtarını girersen istekler telefonundan doğrudan Anthropic'e gider.</p>
+
+<h2>Diğer isteğe bağlı özellikler</h2>
+<p><b>Barkod okuma:</b> Okunan barkod numarası ürün bilgisini almak için Open Food Facts'e gönderilir. Kamera görüntüsü telefondan çıkmaz.</p>
+<p><b>Kendi bulut yedeğin:</b> Kendi Supabase projeni bağlarsan kayıtların o projeye yedeklenir. Bu proje senin hesabındadır.</p>
+
+<h2>Reklam ve izleme</h2>
+<p>Ritim'de reklam yoktur. Verilerin satılmaz, reklam ya da profilleme amacıyla kullanılmaz. Üçüncü taraf analiz veya izleme aracı kullanılmaz.</p>
+
 <h2>İzinler</h2>
-<p>Kamera: yemek fotoğrafı, ilerleme fotoğrafı ve barkod için. Bildirimler: senin kurduğun hatırlatmalar için. İnternet: yukarıdaki isteğe bağlı özellikler için.</p>
-<h2>Tıbbi uyarı</h2>
-<p>Ritim'deki hesaplamalar genel formüllere dayanan tahminlerdir ve tıbbi tavsiye değildir.</p>
+<p>Kamera: yemek fotoğrafı, ilerleme fotoğrafı ve barkod için. Fiziksel aktivite: adım sayısı için. Bildirimler: senin kurduğun hatırlatmalar için. İnternet: yukarıdaki isteğe bağlı özellikler için.</p>
+
+<h2>Verilerini silme</h2>
+<p>Uygulamada Profil &gt; "Hesabım ve verilerim" bölümündeki "Hesabımı ve tüm verilerimi sil" düğmesi sunucudaki kaydını ve telefondaki tüm verilerini siler. Aboneliğin varsa onu ayrıca Google Play &gt; Abonelikler'den iptal etmelisin; verileri silmek aboneliği durdurmaz.</p>
+<p>Uygulamaya erişimin yoksa silme talebini aşağıdaki e-posta adresine gönderebilirsin.</p>
+
+<h2>Güvenlik</h2>
+<p>Sunucuyla bağlantı şifrelidir (HTTPS). Yapay zekâ hizmetinin anahtarı uygulamanın içinde değil, sunucuda saklanır. Satın almalar Google'a sorularak doğrulanır. Takma adlar küfür ve hakaret filtresinden geçer.</p>
+
+<h2>Değişiklikler</h2>
+<p>Bu politika değişirse uygulama açılışında yeni sürümü gösterir ve gerekirse onayını yeniden ister.</p>
+
 <h2>İletişim</h2>
-<p>Sorular için: <a href="https://github.com/H4Gi03/ritim/issues">github.com/H4Gi03/ritim/issues</a></p>
-</body></html>
+<p class="dolu">[DOLDUR: Ad Soyad / şahıs şirketi unvanı], [DOLDUR: adres], [DOLDUR: e-posta]</p>
+<p>Ritim'deki hesaplamalar genel formüllere dayanan tahminlerdir ve tıbbi tavsiye değildir.</p>
+</main></body></html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ritim KVKK aydınlatma metni</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;color:#16130f;background:#fff}h1{font-size:28px}h2{font-size:19px;margin-top:26px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}.dolu{background:#fff3c4}</style></head>
+<body><main id="metin">
+<h1>Kişisel Verilerin Korunması Hakkında Aydınlatma Metni</h1>
+<p>Sürüm: 2026-12-08</p>
+<p>Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("KVKK") 10. maddesi ve Aydınlatma Yükümlülüğünün Yerine Getirilmesinde Uyulacak Usul ve Esaslar Hakkında Tebliğ uyarınca, Ritim uygulamasını kullanan kişileri bilgilendirmek için hazırlanmıştır.</p>
+
+<h2>1. Veri sorumlusu</h2>
+<p class="dolu">[DOLDUR: Ad Soyad / şahıs şirketi unvanı]<br>Adres: [DOLDUR: işyeri adresi]<br>E-posta: [DOLDUR: kvkk@... veya destek e-postası]<br>Vergi dairesi ve numarası: [DOLDUR]</p>
+
+<h2>2. Hangi verileri, nerede işliyoruz?</h2>
+<table>
+<tr><th>Veri</th><th>Nerede</th><th>Amaç</th><th>Hukuki sebep</th></tr>
+<tr><td>Kilo, boy, yaş, cinsiyet, vücut ölçüleri, öğünler, antrenmanlar, adım, uyku, ilerleme fotoğrafları (sağlık verisi dahil)</td><td><b>Yalnızca senin telefonunda.</b> Bize gönderilmez. Android'in otomatik yedeği açıksa kendi Google hesabına yedeklenir.</td><td>Uygulamanın temel işlevi: takip, program ve kalori hesabı</td><td>Açık rıza (KVKK md. 6)</td></tr>
+<tr><td>Rastgele cihaz kimliği, rıza kaydı (metin sürümü ve onay tarihi)</td><td>Ritim sunucusu (Supabase, Singapur)</td><td>Rızanın ispatı, premium ve kötüye kullanım kontrolü</td><td>Hukuki yükümlülük ve meşru menfaat (md. 5/2-ç, f)</td></tr>
+<tr><td>Abonelik bilgisi: Google Play sipariş numarası, ürün, başlangıç ve bitiş tarihi, satın alma kodu</td><td>Ritim sunucusu</td><td>Aboneliğin gerçekten ödendiğini doğrulamak, premium'u açmak, muhasebe</td><td>Sözleşmenin kurulması ve ifası, hukuki yükümlülük (md. 5/2-c, ç)</td></tr>
+<tr><td>Günlük yapay zekâ kullanım sayısı, IP adresi (geçici)</td><td>Ritim sunucusu</td><td>Günlük limit, güvenlik, kötüye kullanımı önleme</td><td>Meşru menfaat (md. 5/2-f)</td></tr>
+<tr><td>Takma ad ve puan (yalnızca sıralamaya katılırsan)</td><td>Ritim sunucusu, herkese açık sıralama</td><td>Sıralama tablosu</td><td>Sözleşmenin ifası (md. 5/2-c)</td></tr>
+<tr><td>Yemek fotoğrafı, kalan kalori ve besin değerleri, evdeki malzemeler, şehir (yalnızca premium yapay zekâ özelliğini kullandığında)</td><td>Ritim sunucusu üzerinden Anthropic'e (ABD) iletilir, Ritim sunucusunda saklanmaz</td><td>Fotoğraftan kalori tahmini, öğün ve tarif önerisi, market fiyatı araştırması</td><td>Açık rıza (md. 6 ve md. 9)</td></tr>
+<tr><td>Barkod numarası</td><td>Open Food Facts</td><td>Ürünün besin değerini bulmak</td><td>Sözleşmenin ifası (md. 5/2-c)</td></tr>
+</table>
+<p><b>Ödeme bilgisi:</b> Abonelik ödemesini Google Play (ileride App Store) alır. Kart bilgilerin Ritim'e hiçbir zaman gelmez ve tarafımızca işlenmez.</p>
+<p>Adın, soyadın, e-posta adresin, telefon numaran ve konumun Ritim tarafından istenmez ve toplanmaz.</p>
+
+<h2>3. Verilerin kimlere aktarılabileceği</h2>
+<ul>
+<li><b>Supabase Inc.</b> (sunucu altyapısı, veri merkezi Singapur): cihaz kimliği, rıza kaydı, abonelik ve kullanım bilgisi, takma ad ve puan.</li>
+<li><b>Anthropic PBC</b> (ABD, Claude yapay zekâsı): yalnızca premium yapay zekâ özelliğini kullandığında gönderdiğin fotoğraf veya bilgiler. Anthropic bu verileri kendi saklama politikasına göre sınırlı süre tutar ve modellerini eğitmek için kullanmaz.</li>
+<li><b>Google</b> (Google Play): aboneliğin doğrulanması.</li>
+<li>Kanunen yetkili kamu kurum ve kuruluşları: yasal zorunluluk olduğunda.</li>
+</ul>
+<p>Supabase ve Anthropic sunucuları yurt dışındadır. Bu aktarım KVKK'nın 9. maddesine uygun olarak yapılır. Yapay zekâ özelliği için yurt dışına aktarıma ayrıca açık rıza istenir; rıza vermezsen bu özellik kapalı kalır, uygulamanın geri kalanı çalışır.</p>
+
+<h2>4. Toplama yöntemi</h2>
+<p>Veriler, uygulamaya senin girdiğin bilgilerle, telefonun sensörleriyle (adım sayacı) ve Google Play'in satın alma bildirimiyle elektronik ortamda toplanır.</p>
+
+<h2>5. Saklama süreleri</h2>
+<ul>
+<li>Telefondaki veriler: sen silene ya da uygulamayı kaldırana kadar.</li>
+<li>Cihaz kimliği ve rıza kaydı: hesabını silene kadar.</li>
+<li>Günlük kullanım sayıları: en fazla 90 gün.</li>
+<li>Abonelik ve sipariş kayıtları: hesabını silince seninle bağı koparılır; vergi ve ticaret mevzuatının zorunlu kıldığı süre (10 yıla kadar) boyunca kimliksiz olarak saklanır.</li>
+<li>Yapay zekâ isteklerindeki fotoğraf ve metinler: Ritim sunucusunda saklanmaz.</li>
+</ul>
+
+<h2>6. KVKK 11. madde kapsamındaki hakların</h2>
+<p>Kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğrarsan zararın giderilmesini talep etme hakların vardır.</p>
+<p><b>Rızanı geri alma ve silme:</b> Uygulamada Profil &gt; "Hesabım ve verilerim" bölümünden rızalarını değiştirebilir, "Hesabımı ve tüm verilerimi sil" düğmesiyle sunucudaki ve telefondaki verilerini tek dokunuşla silebilirsin.</p>
+<p><b>Başvuru:</b> Diğer talepler için yukarıdaki e-posta adresine yazabilirsin. Başvurun en geç 30 gün içinde ücretsiz olarak sonuçlandırılır. Başvururken uygulamadaki "Cihaz kimliğim" bilgisini eklersen kaydını bulabiliriz; başka kimlik bilgisi tutmadığımız için bu gereklidir.</p>
+
+<h2>7. Yaş sınırı</h2>
+<p>Ritim 18 yaşından büyükler için tasarlanmıştır. 18 yaşından küçüksen uygulamayı veli veya vasinin onayıyla kullan.</p>
+<p>Ritim'deki hesaplamalar genel formüllere dayanan tahminlerdir ve tıbbi tavsiye değildir.</p>
+</main></body></html>

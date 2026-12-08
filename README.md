@@ -33,3 +33,6 @@ GitHub Secrets: `RITIM_KEYSTORE_BASE64` (yükleme anahtarının base64 hali) ve 
 
 ## Hareket videoları
 `hareket/` klasöründeki kısa döngü videoları (eski 24 hareket webm+mp4, yeni eklenenler sadece mp4) [free-exercise-db](https://github.com/yuhonas/free-exercise-db) görsellerinden üretildi (Unlicense, kamu malı).
+
+## Premium ve güvenlik
+Premium abonelik (Google Play), sunucudaki Claude anahtarı, satın alma doğrulaması, istek sınırları, KVKK rıza ekranı ve hesap silme: kurulum adımları [docs/premium-kurulum.md](docs/premium-kurulum.md) içinde.

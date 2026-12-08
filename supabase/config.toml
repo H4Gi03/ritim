@@ -1,0 +1,4 @@
+# Supabase CLI ayarı. Proje: ktngffdgdwpvuagxvkqk (Singapur)
+# ritim-api kendi kimlik doğrulamasını yapar (cihaz kimliği + gizli anahtar), Supabase JWT'si beklemez.
+[functions.ritim-api]
+verify_jwt = false

@@ -125,6 +125,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .sync{font-size:13px;color:#bdb5ab}
 .toast{position:fixed;z-index:40!important;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 6px 20px #0004}
 .toast.on{display:flex}.toast button{background:transparent;border:0;color:var(--kc);font:inherit;font-weight:700;min-height:40px;padding:0 10px;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px;line-height:1.45;cursor:pointer}.chk input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:2px 0 0;accent-color:var(--kc)}
+.kvtxt{max-height:42vh;overflow:auto;border:1px solid var(--line,#8884);border-radius:14px;padding:4px 14px;margin:10px 0;font-size:14px;line-height:1.55}.kvtxt h1{font-size:20px}.kvtxt h2{font-size:16px;margin:16px 0 4px}.kvtxt table{border-collapse:collapse;width:100%;font-size:13px}.kvtxt td,.kvtxt th{border:1px solid var(--line,#8884);padding:4px;vertical-align:top;text-align:left}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .pbox{border:1px dashed color-mix(in srgb,var(--su) 60%,transparent);border-radius:14px;padding:12px;margin-bottom:14px}
 .pi{grid-template-columns:auto minmax(0,1fr) 5.5em!important}
@@ -539,11 +541,17 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
           <p class="note" id="clMsg"></p></details>
         </div>
         <div class="panel">
-          <h3 style="margin-top:0">Fotoğraftan kalori</h3>
-          <p class="note" style="margin-top:0">Fotoğraftan kalori ve "Ne yesem?" önerileri Claude yapay zekasını kendi Anthropic API anahtarınla kullanır. Anahtarı console.anthropic.com adresinden alırsın; ücreti fotoğraf başına yaklaşık 1-3 sent. Anahtar sadece bu telefonda saklanır.</p>
+          <h3 style="margin-top:0">Ritim Premium</h3>
+          <div id="premP"></div>
+          <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--mut)">Gelişmiş: kendi Anthropic API anahtarınla kullan</summary>
+          <p class="note" style="margin-top:6px">Premium yerine kendi Anthropic API anahtarını da kullanabilirsin; ücreti senin hesabından düşer ve istekler telefonundan doğrudan Anthropic'e gider. Anahtar sadece bu telefonda saklanır.</p>
           <label for="akey">API anahtarı</label>
           <div class="q"><input id="akey" type="password" autocomplete="off" placeholder="sk-ant-..." style="flex:1 1 200px;width:auto"><button type="button" class="btn g" id="akeyS">Kaydet</button></div>
-          <p class="note" id="akeyM"></p>
+          <p class="note" id="akeyM"></p></details>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0">Hesabım ve verilerim</h3>
+          <div id="hesP"></div>
         </div>
         <div class="panel">
           <h3 style="margin-top:0">Verilerin</h3>
@@ -567,6 +575,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
   <div id="bcRes" hidden><b id="bcName"></b><p class="note" id="bcPer"></p>
     <div class="q" style="align-items:end"><div style="width:8em"><label for="bcG">Miktar (g)</label><input id="bcG" type="number" min="1" inputmode="numeric"></div><button class="btn k" id="bcUse">Forma aktar</button></div></div>
 </div></div>
+<div class="sheet" id="kvm" role="dialog" aria-modal="true" aria-labelledby="kvT"><div class="box" id="kvBox"></div></div>
+<div class="sheet" id="dcm" role="dialog" aria-modal="true"><div class="box"><div class="kvtxt" id="dcTxt" style="max-height:72vh;border:0;padding:0"></div><button type="button" class="btn k" id="dcX" style="width:100%;margin-top:10px">Kapat</button></div></div>
 <div class="sheet" id="obm" role="dialog" aria-modal="true" aria-labelledby="obT"><div class="box" id="obBox"></div></div>
 <div class="sheet" id="cim" role="dialog" aria-modal="true"><div class="box" id="ciBox"></div></div>
 <div class="sheet" id="exm" role="dialog" aria-modal="true"><div class="box" id="exBox"></div></div>
@@ -962,12 +972,14 @@ $('minp').addEventListener('change',e=>{const f=e.target.dataset.ms;if(!f)return
 let pctl=null,pfound=[],SDK=null;
 const KEYK='ritim.key';
 const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return ''}};
-function keyUI(){const k=getKey();$('akeyM').textContent=k?'Anahtar kayıtlı ('+k.slice(0,10)+'…). Öğünler sekmesinde fotoğraf düğmesi açık.':'Anahtar yok; fotoğraf düğmesine basınca buraya yönlendirilirsin.';$('akey').value=''}
-$('akeyS').onclick=()=>{const v=$('akey').value.trim();try{if(v)localStorage.setItem(KEYK,v);else localStorage.removeItem(KEYK)}catch(e){}keyUI()};
+function keyUI(){const k=getKey();$('akeyM').textContent=k?'Anahtar kayıtlı ('+k.slice(0,10)+'…). Yapay zekâ özellikleri bu anahtarla çalışır.':'Anahtar yok.';$('akey').value=''}
+$('akeyS').onclick=()=>{const v=$('akey').value.trim();try{if(v)localStorage.setItem(KEYK,v);else localStorage.removeItem(KEYK)}catch(e){}keyUI();renderPrem()};
 keyUI();
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1280,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 function parseJSON(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(e){}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('json')}
-async function askClaude(prompt,b64,signal){
+async function askClaude(hint,b64,signal){
+  if(!getKey())return aiProxy('foto',{b64,hint},signal);
+  const prompt=PROMPT(hint);
   if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;
   const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
   const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
@@ -996,11 +1008,11 @@ $('padd').onclick=()=>{const sel_=pfound.filter(x=>x.on);if(!sel_.length)return;
   toast(sel_.length+' yiyecek eklendi',null);$('pres').hidden=true;pfound=[]};
 $('ph').addEventListener('change',()=>setTimeout(()=>{const r=$('photo');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},50));
 $('ph').addEventListener('change',async e=>{
-  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!getKey()){location.hash='#profil';setTimeout(()=>{$('akey').focus();$('akeyM').textContent='Fotoğraf özelliği için önce API anahtarını gir.'},100);return}
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!aiHazir('Fotoğraftan kalori'))return;
   pctl&&pctl.abort();pctl=new AbortController();pfound=[];pRender();
   $('pres').hidden=false;$('pimg').src=URL.createObjectURL(f);$('pstat').textContent='Fotoğraf inceleniyor…';$('pnote').textContent='Genelde 10-40 saniye sürer.';$('pstop').hidden=false;
   try{
-    const r=await askClaude(PROMPT($('phint').value.trim().slice(0,120)),await shrink(f),pctl.signal);
+    const r=await askClaude($('phint').value.trim().slice(0,120),await shrink(f),pctl.signal);
     const items=Array.isArray(r&&r.items)?r.items:[];
     pfound=items.slice(0,12).map(x=>({name:String(x.name||'Yiyecek'),amount:String(x.amount||''),kcal:Math.max(0,Math.round(+x.kcal||0)),p:+(+x.p||0).toFixed(1),c:+(+x.c||0).toFixed(1),f:+(+x.f||0).toFixed(1),on:true}));
     $('pnote').textContent=(r&&r.confidence?'Güven: '+String(r.confidence)+'. ':'')+(r&&r.note?String(r.note):'');
@@ -1008,7 +1020,7 @@ $('ph').addEventListener('change',async e=>{
     pRender();
   }catch(err){
     const st=err&&err.status,ab=err&&(err.name==='AbortError'||/abort/i.test(err.message||''));
-    $('pstat').textContent=ab?'Durduruldu.':st===401?'API anahtarı geçersiz. Profil sekmesinden kontrol et.':st===429?'Çok fazla istek, biraz sonra tekrar dene.':st===400&&/credit|balance/i.test(err.message||'')?'API hesabında bakiye yok. console.anthropic.com üzerinden yükle.':err&&err.code==='refused'?'Bu fotoğraf için tahmin yapılamadı.':err&&err.message==='json'?'Sonuç okunamadı, tekrar dene.':navigator.onLine===false?'İnternet yok, bağlanınca tekrar dene.':'Bir sorun oldu, tekrar dene.';
+    $('pstat').textContent=ab?'Durduruldu.':aiHata(err)||st===401?'API anahtarı geçersiz. Profil sekmesinden kontrol et.':st===429?'Çok fazla istek, biraz sonra tekrar dene.':st===400&&/credit|balance/i.test(err.message||'')?'API hesabında bakiye yok. console.anthropic.com üzerinden yükle.':err&&err.code==='refused'?'Bu fotoğraf için tahmin yapılamadı.':err&&err.message==='json'?'Sonuç okunamadı, tekrar dene.':navigator.onLine===false?'İnternet yok, bağlanınca tekrar dene.':'Bir sorun oldu, tekrar dene.';
     $('pnote').textContent='';
   }
   $('pstop').hidden=true;
@@ -1085,6 +1097,7 @@ $('bcUse').onclick=()=>{if(!bcPer)return;const g=+$('bcG').value||100,m=g/100;ch
 
 // --- Claude metin çağrısı ve öğün önerisi
 async function askClaudeText(prompt){
+  if(!getKey())return aiProxy('oneri',{prompt});
   if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;
   const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
   const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',messages:[{role:'user',content:prompt}]});
@@ -1092,7 +1105,7 @@ async function askClaudeText(prompt){
   return parseJSON(r.content.filter(b=>b.type==='text').map(b=>b.text).join(''));
 }
 let sgItems=[];
-$('sgOpen').onclick=async()=>{if(!getKey()){location.hash='#profil';setTimeout(()=>{$('akey').focus();$('akeyM').textContent='Öneriler için önce API anahtarını gir.'},100);return}
+$('sgOpen').onclick=async()=>{if(!aiHazir('Claude önerileri'))return;
   const d=get(sel),g=GD(sel),kin=sum(d.meals,'kcal'),p=sum(d.meals,'p'),c=sum(d.meals,'c'),f=sum(d.meals,'f');
   const fT=Math.round(g.kcal*.25/9),cT=Math.round((g.kcal-g.prot*4-fT*9)/4),h=new Date().getHours();
   const fav=frequentFoods().map(v=>v.n).slice(0,8).join(', ');
@@ -1105,7 +1118,7 @@ Sık yedikleri: ${fav||'bilinmiyor'}.
     sgItems=(Array.isArray(r&&r.suggestions)?r.suggestions:[]).slice(0,4).map(x=>({name:String(x.name||'Öneri'),detail:String(x.detail||''),kcal:Math.round(+x.kcal||0),p:+(+x.p||0).toFixed(1),c:+(+x.c||0).toFixed(1),f:+(+x.f||0).toFixed(1)}));
     $('sgStat').textContent=sgItems.length?'Kalan hedeflerine göre öneriler':'Öneri alınamadı.';
     $('sgList').innerHTML=sgItems.map((x,i)=>`<li><div>${esc(x.name)}<div class="m">${esc(x.detail)} · ${fmt(x.kcal)} kcal · P ${fmt(x.p)} g</div></div><button type="button" class="btn g" data-sg="${i}">Ekle</button></li>`).join('');
-  }catch(err){$('sgStat').textContent=err&&err.status===401?'API anahtarı geçersiz.':'Öneri alınamadı, tekrar dene.'}};
+  }catch(err){$('sgStat').textContent=aiHata(err)||(err&&err.status===401?'API anahtarı geçersiz.':'Öneri alınamadı, tekrar dene.')}};
 $('sgList').onclick=e=>{const b=e.target.closest('[data-sg]');if(!b)return;const x=sgItems[+b.dataset.sg],t=$('mt').value;mut(sel,d=>d.meals.push({id:uid(),t,name:x.name.slice(0,60),kcal:x.kcal,p:x.p,c:x.c,f:x.f,at:Date.now()}));toast(x.name+' eklendi',null)};
 
 // --- güç grafiği
@@ -1347,7 +1360,7 @@ $('ciBox').addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if
   if(e.target.closest('[data-cis]')){const h=numOrNull($('ciH').value);
     mut(TODAY(),d=>{d.ci={m:ciT.m||3,e:ciT.e||3,s:Math.max(0,(ciT.s||1)-1),at:Date.now()};if(ciT.q)d.sleepQ=ciT.q;if(h!=null)d.sleep=h});
     drawCI(readiness(TODAY()))}});
-function maybeCI(){if(S.profile.ob&&!get(TODAY()).ci&&S.profile.ciSkip!==TODAY()&&!$('obm').classList.contains('on'))openCI()}
+function maybeCI(){if(S.profile.ob&&rizaTamam()&&!$('kvm').classList.contains('on')&&!get(TODAY()).ci&&S.profile.ciSkip!==TODAY()&&!$('obm').classList.contains('on'))openCI()}
 function renderCI(){const R0=readiness(sel),t=sel===TODAY();
   $('ciPanel').innerHTML=R0?`<div class="mhead" style="margin-top:0"><h3 style="margin:0">${t?'Bugünkü':'Günün'} formu</h3>${t?'<button type="button" class="btn g" id="ciOpen" style="min-height:36px;padding:4px 12px">Güncelle</button>':''}</div><div class="ready" style="margin-top:6px"><div class="num">${R0.sc}</div><div style="flex:1"><div class="meter"><i style="width:${R0.sc}%;background:${R0.sc>=70?'var(--ok)':R0.sc>=45?'var(--pr)':'var(--kc)'}"></i></div><p class="note" style="margin:2px 0 0">${esc(R0.msg)}</p></div></div>`
   :t?`<div class="mhead" style="margin-top:0"><h3 style="margin:0">Bugün nasılsın?</h3></div><p class="note" style="margin:4px 0 10px">Ruh halin, enerjin, uykun ve kas ağrına göre bugünkü antrenmanını ayarlarım.</p><button type="button" class="btn k" id="ciOpen">4 soruyu cevapla</button>`
@@ -1537,7 +1550,7 @@ $('exBox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   const c=exCtx;if(!c||!c.plan)return;
   if(t.dataset.swap){const nn=t.dataset.swap;editPlan(p=>{p.days[c.pd-1].ex[c.i].n=nn},pr=>{if(pr.day===c.pd&&pr.ex[c.i]){pr.ex[c.i]=null;if(pr.names)pr.names[c.i]=nn}});$('exm').classList.remove('on');toast(name+' yerine '+nn,null);return}
   if(t.dataset.rmx){editPlan(p=>{p.days[c.pd-1].ex.splice(c.i,1)},pr=>{if(pr.day===c.pd){pr.ex.splice(c.i,1);if(pr.names){pr.names.splice(c.i,1);pr.reps&&pr.reps.splice(c.i,1)}}});$('exm').classList.remove('on');toast(name+' programdan çıkarıldı',null)}});
-document.querySelectorAll('.sheet').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='obm'||(e.target===m&&S.profile.ob))m.classList.remove('on')}));
+document.querySelectorAll('.sheet').forEach(m=>m.addEventListener('click',e=>{if(m.id==='kvm')return;if(e.target===m&&m.id!=='obm'||(e.target===m&&S.profile.ob))m.classList.remove('on')}));
 
 // --- kütüphane görünümü
 let libReg='Tümü',libPlace='hepsi',libQ='';
@@ -1676,13 +1689,13 @@ function renderBudget(){const B=S.profile.budget||{},sub=S.profile.mpSub||{},wq=
 $('budP').addEventListener('change',e=>{const s=e.target.dataset.sub,g=e.target.dataset.got;
   if(s){const v=SUBS.find(x=>x[0]===s)[1],m={...(S.profile.mpSub||{})};if(e.target.checked)m[s]=v;else delete m[s];setProfile({mpSub:m})}
   if(g){S.profile.shop.got[g]=e.target.checked;save('profile');renderBudget()}});
-async function askClaudeWeb(prompt){if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
+async function askClaudeWeb(prompt){if(!getKey())return aiProxy('fiyat',{prompt});if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
   const msgs=[{role:'user',content:prompt}];let r;
   for(let i=0;i<4;i++){r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:8000,output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',tools:[{type:'web_search_20260318',name:'web_search',max_uses:6}],messages:msgs});
     if(r.stop_reason==='pause_turn'){msgs.push({role:'assistant',content:r.content});continue}break}
   if(r.stop_reason==='refusal'){const e=new Error('refused');e.code='refused';throw e}
   return parseJSON(r.content.filter(b=>b.type==='text').map(b=>b.text).join(''))}
-async function updatePrices(auto){if(priceBusy)return;if(!getKey()){if(!auto){location.hash='#profil';setTimeout(()=>{$('akey').focus();$('akeyM').textContent='Fiyat araştırması için önce API anahtarını gir.'},100)}return}
+async function updatePrices(auto){if(priceBusy)return;if(auto?!(aiOk()&&rizaGet().yurtdisi):!aiHazir('Fiyat araştırması'))return;
   priceBusy=true;priceTried=true;renderBudget();const B=S.profile.budget||{},now=new Date();
   const list=Object.keys(ING).map(k=>`${k}: ${ING[k][0]} (1 ${ING[k][1]} fiyatı, şu anki tahminim ${price(k)} TL)`).join('\n');
   try{const r=await askClaudeWeb(`Türkiye'de${B.city?' ('+B.city+')':''} ${now.getDate()} ${MN[now.getMonth()]} ${now.getFullYear()} itibarıyla zincir marketlerdeki (BİM, A101, ŞOK, Migros) güncel ortalama raf fiyatlarını internette ara. Kampanya değil normal fiyat kullan; markasız/ekonomik ürün fiyatını baz al. Bulamadığın ürün için en yakın güvenilir tahmini ver.
@@ -1694,7 +1707,7 @@ Yalnızca şu biçimde JSON döndür, fiyatlar TL cinsinden sayı:
     for(const k in ING){const v=+(r&&r.prices&&r.prices[k]);if(v>0&&v>=price(k)*.33&&v<=price(k)*3){p[k]=+v.toFixed(2);n++}}
     if(!n)throw new Error('json');S.profile.prices={d:TODAY(),src:'internet',p,note:String(r.note||'').slice(0,300)};save('profile');priceBusy=false;renderBudget();$('budMsg').textContent=n+' ürünün fiyatı güncellendi. '+(r.note?String(r.note).slice(0,200):'')}
   catch(err){priceBusy=false;renderBudget();$('budMsg').textContent=err&&err.status===401?'API anahtarı geçersiz.':err&&err.status===400&&/credit|balance/i.test(err.message||'')?'API hesabında bakiye yok.':'Fiyatlar güncellenemedi, sonra tekrar dene.'}}
-function maybePrices(){const P=S.profile.prices,pd=P&&P.d||PRICE0;if(!priceTried&&getKey()&&(pk(TODAY())-pk(pd))/864e5>30)updatePrices(true)}
+function maybePrices(){const P=S.profile.prices,pd=P&&P.d||PRICE0;if(!priceTried&&aiOk()&&rizaGet().yurtdisi&&(pk(TODAY())-pk(pd))/864e5>30)updatePrices(true)}
 
 // --- dolapta ne var? (internetsiz tarif önerisi)
 Object.assign(ING,{patates:['Patates','kg',30,'Sebze ve meyve'],kiyma:['Kıyma','kg',700,'Protein'],ton:['Ton balığı (160 g kutu)','adet',85,'Protein']});
@@ -1739,8 +1752,8 @@ function renderDolap(){const el=$('dolP');if(!el)return;const have=new Set(S.pro
   el.innerHTML=`<div class="mhead" style="margin-top:0;flex-wrap:wrap"><h2 style="margin:0">Dolapta ne var?</h2><span>Evdekileri seç, sana uyan yemeği bulayım</span></div>
   <p class="note" style="margin-top:4px">Tuz, baharat, soğan, salça ve yağ evde var sayılır. Bugün kalan: <b>${fmt(Math.max(0,rem))} kcal</b>, <b>${fmt(Math.max(0,remP))} g protein</b>.</p>
   <div class="chips" style="margin-top:10px">${DOLK.map(k=>`<button type="button" class="chip ${have.has(k)?'on':''}" data-dk="${k}">${esc(DOLN[k]||ING[k][0])}</button>`).join('')}</div>
-  ${have.size?`<div class="q" style="margin-top:8px"><button type="button" class="btn g" id="dolClr">Seçimi temizle</button>${getKey()?`<button type="button" class="btn g" id="dolAsk">${dolBusy?'Claude düşünüyor…':'Claude\'dan başka fikir al'}</button>`:''}</div>`:''}
-  ${!have.size?'<p class="note">Evde olan malzemelere dokun; seçimin hatırlanır.</p>':dolRes.length?`<ul class="list sugg" style="margin-top:6px">${dolRes.map((r,i)=>`<li><div><b>${esc(r.n)}</b>${r.q!==1?` <small>×${fmt(r.q,2)} porsiyon</small>`:''} ${r.miss.length?`<span class="pill no">eksik: ${esc(DOLN[r.miss[0]]||ING[r.miss[0]][0])}</span>`:'<span class="pill ok">hepsi evde</span>'}<div class="m">${fmt(r.kcal*r.q)} kcal · P ${fmt(r.p*r.q)} g · yaklaşık ${fmt(r.cost)} TL</div><div class="m">${esc(r.how)}</div></div><button type="button" class="btn g" data-dr="${i}">Ekle</button></li>`).join('')}</ul>`:'<p class="note">Bu malzemelerle hazır tarifim yok. Bir iki malzeme daha seç'+(getKey()?' ya da Claude\'a sor.':'.')+'</p>'}
+  ${have.size?`<div class="q" style="margin-top:8px"><button type="button" class="btn g" id="dolClr">Seçimi temizle</button>${aiOk()?`<button type="button" class="btn g" id="dolAsk">${dolBusy?'Claude düşünüyor…':'Claude\'dan başka fikir al'}</button>`:''}</div>`:''}
+  ${!have.size?'<p class="note">Evde olan malzemelere dokun; seçimin hatırlanır.</p>':dolRes.length?`<ul class="list sugg" style="margin-top:6px">${dolRes.map((r,i)=>`<li><div><b>${esc(r.n)}</b>${r.q!==1?` <small>×${fmt(r.q,2)} porsiyon</small>`:''} ${r.miss.length?`<span class="pill no">eksik: ${esc(DOLN[r.miss[0]]||ING[r.miss[0]][0])}</span>`:'<span class="pill ok">hepsi evde</span>'}<div class="m">${fmt(r.kcal*r.q)} kcal · P ${fmt(r.p*r.q)} g · yaklaşık ${fmt(r.cost)} TL</div><div class="m">${esc(r.how)}</div></div><button type="button" class="btn g" data-dr="${i}">Ekle</button></li>`).join('')}</ul>`:'<p class="note">Bu malzemelerle hazır tarifim yok. Bir iki malzeme daha seç'+(aiOk()?' ya da Claude\'a sor.':'.')+'</p>'}
   ${dolMsg?`<p class="note">${esc(dolMsg)}</p>`:''}
   ${dolAI.length?`<h3 style="margin:14px 0 0">Claude'un önerileri</h3><ul class="list sugg">${dolAI.map((x,i)=>`<li><div><b>${esc(x.name)}</b><div class="m">${fmt(x.kcal)} kcal · P ${fmt(x.p)} g</div><div class="m">${esc(x.detail)}</div></div><button type="button" class="btn g" data-da="${i}">Ekle</button></li>`).join('')}</ul>`:''}`}
 $('dolP').addEventListener('click',async e=>{const c=e.target.closest('[data-dk]');
@@ -1748,7 +1761,7 @@ $('dolP').addEventListener('click',async e=>{const c=e.target.closest('[data-dk]
   if(e.target.closest('#dolClr')){S.profile.dolap=[];dolAI=[];dolMsg='';save('profile');renderDolap();return}
   const r=e.target.closest('[data-dr]');if(r){const x=dolRes[+r.dataset.dr],n=x.q;mut(sel,d=>d.meals.push({id:uid(),t:mealByHour(),name:(x.n+(n!==1?' ×'+fmt(n,2):'')).slice(0,60),kcal:Math.round(x.kcal*n),p:+(x.p*n).toFixed(1),c:+(x.c*n).toFixed(1),f:+(x.f*n).toFixed(1),at:Date.now()}));toast(x.n+' eklendi',null);return}
   const a=e.target.closest('[data-da]');if(a){const x=dolAI[+a.dataset.da];mut(sel,d=>d.meals.push({id:uid(),t:mealByHour(),name:x.name.slice(0,60),kcal:x.kcal,p:x.p,c:x.c,f:x.f,at:Date.now()}));toast(x.name+' eklendi',null);return}
-  if(e.target.closest('#dolAsk')&&!dolBusy){const d=get(sel),g=GD(sel),items=(S.profile.dolap||[]).map(k=>DOLN[k]||ING[k][0]).join(', ');
+  if(e.target.closest('#dolAsk')&&!dolBusy){if(!aiHazir('Claude önerileri'))return;const d=get(sel),g=GD(sel),items=(S.profile.dolap||[]).map(k=>DOLN[k]||ING[k][0]).join(', ');
     dolBusy=true;dolMsg='';renderDolap();
     try{const r=await askClaudeText(`Evde şunlar var: ${items}. Ayrıca tuz, baharat, soğan, salça ve yağ var. Kişi yağ yakıp kas korumaya çalışıyor.
 Bugün kalan: ${Math.max(0,Math.round(g.kcal-sum(d.meals,'kcal')))} kcal, ${Math.max(0,Math.round(g.prot-sum(d.meals,'p')))} g protein. Şimdi ${mealByHour().toLowerCase()} zamanı.
@@ -1756,7 +1769,7 @@ Sadece bu malzemelerle yapılabilen, Türk mutfağından, ucuz ve kolay 3 tarif 
 {"suggestions":[{"name":"Tavuklu bulgur pilavı","detail":"150 g tavuk, 70 g bulgur. Tavuğu kavur, bulguru ve suyu ekle, 15 dk pişir.","kcal":500,"p":50,"c":40,"f":10}]}`);
       dolAI=(Array.isArray(r&&r.suggestions)?r.suggestions:[]).slice(0,4).map(x=>({name:String(x.name||'Öneri'),detail:String(x.detail||''),kcal:Math.round(+x.kcal||0),p:+(+x.p||0).toFixed(1),c:+(+x.c||0).toFixed(1),f:+(+x.f||0).toFixed(1)}));
       if(!dolAI.length)dolMsg='Claude öneri veremedi.'}
-    catch(err){dolMsg=err&&err.status===401?'API anahtarı geçersiz.':'Öneri alınamadı, tekrar dene.'}
+    catch(err){dolMsg=aiHata(err)||(err&&err.status===401?'API anahtarı geçersiz.':'Öneri alınamadı, tekrar dene.')}
     dolBusy=false;renderDolap()}});
 
 // --- puan ve rank
@@ -1848,14 +1861,14 @@ async function lbFetch(force){if(!lbOn()||lbBusy||(!force&&Date.now()-lbAt<60000
     const r=await fetch(LBC.url+'/rest/v1/siralama_acik?select=kid,nick,xp,week_xp,week'+q+'&limit=50',{headers:lbHdr()});if(!r.ok){const e=new Error('http');e.st=r.status;throw e}lbData={tab:lbTab,rows:await r.json()};lbErr=''}
   catch(e){lbErr=e&&e.st===404?'Sıralama sunucusu henüz kurulmamış (tablo yok).':'Sıralama yüklenemedi. İnternet bağlantını kontrol et.'}
   lbBusy=false;renderRank()}
-async function lbPush(force){const L=lbGet();if(!lbOn()||!L.on||!L.id)return;const x=xpCalc(),ws=weekStart(TODAY()),nick=(S.profile.nick||'').trim();if(nick.length<2)return;
+async function lbPush(force){const L=lbGet();if(!lbOn()||!L.on||!L.id)return;const x=xpCalc(),ws=weekStart(TODAY()),nick=(S.profile.nick||'').trim();if(nick.length<2)return;if(!nickTemiz(nick)){lbErr='Bu takma ad uygun değil (küfür, hakaret, bağlantı ya da yetkili adı içeremez). Başka bir ad seç.';return}
   const sig=[nick,x.tot,x.wk,ws].join('|');if(!force&&L.sig===sig)return;
   try{const res=await lbRpc('submit_score',{p_id:L.id,p_secret:L.sec,p_nick:nick,p_xp:x.tot,p_week_xp:x.wk,p_week:ws});
-    if(res==='ok'){L.sig=sig;lbSet(L);lbAt=0;lbFetch(true)}else if(res==='wait'){clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),25000)}else if(res==='jump'){lbErr='Puanın bir anda çok arttığı için sıralamada güncellenmedi. Günler geçtikçe yeniden eşitlenir.';renderRank()}else if(res==='auth'){lbErr='Bu telefonun sıralama kaydı doğrulanamadı.';renderRank()}}
+    if(res==='ok'){L.sig=sig;lbSet(L);lbAt=0;lbFetch(true)}else if(res==='wait'){clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),25000)}else if(res==='jump'){lbErr='Puanın bir anda çok arttığı için sıralamada güncellenmedi. Günler geçtikçe yeniden eşitlenir.';renderRank()}else if(res==='auth'){lbErr='Bu telefonun sıralama kaydı doğrulanamadı.';renderRank()}else if(res==='nick_yasak'){lbErr='Bu takma ad uygun değil (küfür, hakaret, bağlantı ya da yetkili adı içeremez). Başka bir ad seç.';renderRank()}}
   catch(e){}}
 function lbSchedule(){if(!lbOn()||!lbGet().on)return;clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),3000)}
-function lbHTML(){if(!lbOn())return '';const L=lbGet(),nickOk=(S.profile.nick||'').trim().length>=2;
-  if(!L.on)return `<h3 style="margin:18px 0 6px">Türkiye sıralaması</h3><p class="note" style="margin-top:0">Takma adın ve puanınla herkese açık sıralamaya katıl. Kayıtların, kilon ya da öğünlerin gönderilmez; sadece takma ad ve puan.</p><button type="button" class="btn k" id="lbJoin" ${nickOk?'':'disabled'}>Sıralamaya katıl</button>${nickOk?'':'<p class="note">Önce yukarıya en az 2 harfli bir takma ad yaz.</p>'}`;
+function lbHTML(){if(!lbOn())return '';const L=lbGet(),nk=(S.profile.nick||'').trim(),nickOk=nk.length>=2&&nickTemiz(nk);
+  if(!L.on)return `<h3 style="margin:18px 0 6px">Türkiye sıralaması</h3><p class="note" style="margin-top:0">Takma adın ve puanınla herkese açık sıralamaya katıl. Kayıtların, kilon ya da öğünlerin gönderilmez; sadece takma ad ve puan.</p><button type="button" class="btn k" id="lbJoin" ${nickOk?'':'disabled'}>Sıralamaya katıl</button>${nickOk?'':nk.length>=2?'<p class="note">Bu takma ad uygun değil (küfür, hakaret, bağlantı ya da yetkili adı içeremez). Başka bir ad seç.</p>':'<p class="note">Önce yukarıya en az 2 harfli bir takma ad yaz.</p>'}`;
   if(!lbData||lbData.tab!==lbTab)lbFetch(true);else lbFetch(false);
   const rows=lbData&&lbData.tab===lbTab?lbData.rows:[],me=L.id?L.id.slice(0,8):'';
   return `<div class="mhead" style="margin:18px 0 6px;flex-wrap:wrap"><h3 style="margin:0">Türkiye sıralaması</h3><div class="chips" style="margin:0"><button type="button" class="chip ${lbTab==='w'?'on':''}" data-lbt="w">Bu hafta</button><button type="button" class="chip ${lbTab==='a'?'on':''}" data-lbt="a">Tüm zamanlar</button></div></div>
@@ -1867,13 +1880,163 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-lbt]');if(t){lbTab=t.dataset.lbt;lbData=null;renderRank()}});
 
 /* ---------- açılış ---------- */
+/* ---------- KVKK rızası, premium abonelik ve hesap silme ---------- */
+// Sağlık verileri telefonda kalır. Sunucuya (Supabase ritim-api) yalnızca rastgele cihaz kimliği, rıza kaydı,
+// abonelik doğrulaması ve günlük kullanım sayısı gider. Claude anahtarı uygulamada değil, sunucudadır.
+const RIZA_V='2026-12-08',RZK='ritim.riza',PRK='ritim.prem';
+const PREM_URUN='ritim_premium';
+const API=()=>LBC.url?LBC.url+'/functions/v1/ritim-api':'';
+const rizaGet=()=>{try{return JSON.parse(localStorage.getItem(RZK)||'null')||{}}catch(e){return {}}};
+const rizaSet=o=>{try{localStorage.setItem(RZK,JSON.stringify(o))}catch(e){}};
+const rizaTamam=()=>{const r=rizaGet();return r.v===RIZA_V&&r.okudum&&r.saglik};
+function kimlik(){const L=lbGet();if(!L.id||!L.sec){const a=new Uint8Array(32);crypto.getRandomValues(a);L.id=L.id||crypto.randomUUID();L.sec=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');lbSet(L)}return {id:L.id,sec:L.sec}}
+async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function api(islem,body,signal){if(!API())return {ok:false,sebep:'kapali'};
+  let r;try{r=await fetch(API(),{method:'POST',headers:{'Content-Type':'application/json',apikey:LBC.key},body:JSON.stringify({islem,...kimlik(),...(body||{})}),signal})}
+  catch(e){if(e&&e.name==='AbortError')throw e;return {ok:false,sebep:'ag'}}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok&&!j.sebep)j.sebep='http'+r.status;j.status=r.status;return j}
+
+// --- rıza ekranı (ilk açılışta, "okudum, anladım" işaretlenmeden geçilemez)
+let kvAfter=null;
+async function docHTML(ad){try{const t=await (await fetch(ad+'.html',{cache:'no-cache'})).text();const d=new DOMParser().parseFromString(t,'text/html'),m=d.getElementById('metin')||d.body;
+  m.querySelectorAll('script,style').forEach(x=>x.remove());return m.innerHTML}catch(e){return '<p>Metin yüklenemedi. İnternet bağlantını kontrol edip tekrar dene ya da h4gi03.github.io/ritim/'+ad+'.html adresinden oku.</p>'}}
+async function kvGoster(ad,hedef){const el=$(hedef);el.hidden=false;el.innerHTML='<p class="note">Yükleniyor…</p>';el.innerHTML=await docHTML(ad);el.scrollTop=0}
+function drawKV(){const r=rizaGet(),yeni=r.v&&r.v!==RIZA_V;
+  $('kvBox').innerHTML=`<h2 id="kvT">Gizlilik ve onay</h2>
+  <p class="lead">${yeni?'Gizlilik metinlerimiz güncellendi, lütfen yeniden onayla. ':''}Ritim'i kullanmadan önce lütfen oku. Kilo, ölçü, öğün ve antrenman kayıtların <b>yalnızca bu telefonda</b> saklanır, bize gönderilmez. Ödemeyi Google Play alır, kart bilgin bize hiç gelmez.</p>
+  <div class="q"><button type="button" class="btn g" data-kvd="kvkk">KVKK aydınlatma metni</button><button type="button" class="btn g" data-kvd="privacy">Gizlilik politikası</button></div>
+  <div id="kvTxt" class="kvtxt" hidden></div>
+  <label class="chk"><input type="checkbox" id="kv1" ${r.okudum&&!yeni?'checked':''}><span><b>KVKK Aydınlatma Metni'ni ve Gizlilik Politikası'nı okudum, anladım.</b></span></label>
+  <label class="chk"><input type="checkbox" id="kv2" ${r.saglik&&!yeni?'checked':''}><span>Kilo, boy, vücut ölçüleri, öğün ve antrenman gibi <b>sağlık verilerimin</b>, uygulamanın çalışması için bu telefonda işlenmesine <b>açık rıza</b> veriyorum.</span></label>
+  <label class="chk"><input type="checkbox" id="kv3" ${r.yurtdisi&&!yeni?'checked':''}><span><i>İsteğe bağlı:</i> Premium yapay zekâ özelliklerini kullandığımda yemek fotoğrafımın ve beslenme bilgilerimin, yanıt üretmek için <b>yurt dışına (ABD, Anthropic)</b> aktarılmasına açık rıza veriyorum.</span></label>
+  <button type="button" class="btn k" id="kvOk" style="width:100%;margin-top:12px" disabled>Onaylıyorum, devam et</button>
+  <p class="note" id="kvMsg">Devam etmek için ilk iki kutucuğu işaretle. Rızalarını istediğin zaman Profil &gt; Hesabım ve verilerim bölümünden değiştirebilir ya da tüm verilerini silebilirsin.</p>`;
+  kvCheck()}
+function kvCheck(){const b=$('kvOk');if(b)b.disabled=!($('kv1').checked&&$('kv2').checked)}
+function openKV(sonra){kvAfter=sonra||null;drawKV();$('kvm').classList.add('on')}
+$('kvm').addEventListener('change',kvCheck);
+$('kvm').addEventListener('click',async e=>{const d=e.target.closest('[data-kvd]');if(d){kvGoster(d.dataset.kvd,'kvTxt');return}
+  const a=e.target.closest('#kvTxt a[href$=".html"]');if(a){e.preventDefault();kvGoster(a.getAttribute('href').replace('.html',''),'kvTxt');return}
+  if(e.target.closest('#kvOk')){if(!($('kv1').checked&&$('kv2').checked))return;
+    rizaKaydet({okudum:true,saglik:true,yurtdisi:$('kv3').checked});$('kvm').classList.remove('on');const f=kvAfter;kvAfter=null;f&&f()}});
+function rizaKaydet(o){const r={...rizaGet(),...o,v:RIZA_V,at:new Date().toISOString(),sent:false};rizaSet(r);rizaGonder();renderHesap();renderPrem()}
+async function rizaGonder(){const r=rizaGet();if(!r.v||r.sent||!API()||navigator.onLine===false)return;
+  const j=await api('kayit',{surum:r.v,saglik:!!r.saglik,yurtdisi:!!r.yurtdisi});if(j.ok){rizaSet({...rizaGet(),sent:true})}}
+// belge okuyucu (Profil'den)
+$('dcm').addEventListener('click',e=>{if(e.target.closest('#dcX')){$('dcm').classList.remove('on');return}
+  const a=e.target.closest('#dcTxt a[href$=".html"]');if(a){e.preventDefault();kvGoster(a.getAttribute('href').replace('.html',''),'dcTxt')}});
+function openDoc(ad){$('dcm').classList.add('on');kvGoster(ad,'dcTxt')}
+
+// --- premium durumu
+const premGet=()=>{try{return JSON.parse(localStorage.getItem(PRK)||'null')||{}}catch(e){return {}}};
+const premSetL=o=>{try{localStorage.setItem(PRK,JSON.stringify(o))}catch(e){}};
+const premAktif=()=>{const p=premGet();return !!(p.aktif&&(!p.bitis||new Date(p.bitis).getTime()>Date.now()))};
+const aiOk=()=>!!getKey()||premAktif();
+let premBusy=false,premMsg='',offers=null,offErr='',PKG='',premAt=0;
+async function premYenile(force){if(!API()||!rizaTamam()||navigator.onLine===false)return;if(!force&&Date.now()-premAt<10*60e3)return;premAt=Date.now();
+  const j=await api('durum');if(j.ok){premSetL({...premGet(),...(j.premium||{}),kullanim:j.kullanim||{},limit:j.limit||{},at:Date.now()})}else if(j.sebep==='auth'){rizaSet({...rizaGet(),sent:false});await rizaGonder()}
+  renderPrem()}
+const RP_=()=>{const R=RP();return R&&R.billingProducts?R:null};
+async function premTeklif(){const R=RP_();if(!R||offers)return;try{const r=await R.billingProducts({ids:[PREM_URUN]});offers=(r.teklifler||[]).filter(o=>!o.teklif||o.fazlar.length);PKG=r.paket||'';offErr=offers.length?'':'Google Play\'de henüz abonelik tanımlı değil.'}catch(e){offers=[];offErr='Google Play şu an yanıt vermiyor. Play Store\'da oturum açık mı?'}renderPrem()}
+async function premGonder(list,sessiz){let ok=false;
+  for(const p of list||[]){if(!(p.urunler||[]).includes(PREM_URUN))continue;
+    if(p.durum!=='alindi'){premMsg='Ödemen bekleniyor. Onaylanınca premium kendiliğinden açılır.';continue}
+    const j=await api('satin_al',{platform:'google',paket:PKG,token:p.token});
+    if(j.ok&&j.premium){premSetL({...premGet(),...j.premium,at:Date.now()});ok=!!j.premium.aktif}
+    else if(!sessiz)premMsg=j.sebep==='tasima_limit'?'Bu abonelik son 30 günde çok fazla telefona taşındı. Destekle iletişime geç.':j.sebep==='ag'?'İnternet yok. Bağlanınca "Satın alımları geri yükle"ye dokun; ödemen güvende.':'Satın alma doğrulanamadı ('+esc(j.sebep||'?')+'). Ödemen alındıysa "Satın alımları geri yükle"ye dokun.'}
+  if(ok){premMsg='';if(!sessiz)toast('Premium açıldı, teşekkürler!',null);premAt=0;premYenile(true)}renderPrem();return ok}
+async function premAl(i){const R=RP_(),o=offers&&offers[i];if(!R||!o||premBusy)return;premBusy=true;premMsg='';renderPrem();
+  try{const obf=await sha256hex(kimlik().id);const r=await R.billingBuy({urun:o.urun,offerToken:o.offerToken,obf});
+    if(r.iptal){}else if(r.zatenVar)await premGeriYukle();else await premGonder(r.satinAlimlar)}
+  catch(e){premMsg='Satın alma başlatılamadı. Biraz sonra tekrar dene.'}premBusy=false;renderPrem()}
+async function premGeriYukle(sessiz){const R=RP_();if(!R)return;premBusy=!sessiz;if(!sessiz){premMsg='';renderPrem()}
+  try{const r=await R.billingRestore();PKG=r.paket||PKG;const l=(r.satinAlimlar||[]).filter(p=>(p.urunler||[]).includes(PREM_URUN));
+    if(!l.length){if(!sessiz)premMsg='Bu telefondaki Google hesabında aktif Ritim aboneliği bulunamadı.'}else await premGonder(l,sessiz)}
+  catch(e){if(!sessiz)premMsg='Google Play\'e ulaşılamadı.'}premBusy=false;renderPrem()}
+const planAd=p=>p==='yillik'?'Yıllık':p==='aylik'?'Aylık':p||'';
+const PREM_KULLANIM=[['foto','Fotoğraftan kalori'],['oneri','Öneri'],['fiyat','Fiyat araştırması']];
+function renderPrem(){const el=$('premP');if(!el)return;const P=premGet(),on=premAktif(),app=!!RP_(),rz=rizaGet();let h='';
+  if(on){const k=P.kullanim||{},L=P.limit||{};
+    h=`<p style="margin:0 0 6px"><span class="pill ok">Premium açık</span> ${esc(planAd(P.plan))}${P.bitis?' · '+new Date(P.bitis).toLocaleDateString('tr-TR')+(P.durum==='SUBSCRIPTION_STATE_CANCELED'?' tarihinde bitiyor (iptal edildi)':' tarihinde yenilenir'):''}</p>
+    <p class="note" style="margin-top:0">Bugün: ${PREM_KULLANIM.map(([t,a])=>`${a} ${k[t]||0}/${L[t]??'?'}`).join(' · ')}</p>
+    ${app?'<div class="q"><button type="button" class="btn g" id="prMan">Aboneliği yönet</button></div>':''}`}
+  else{h=`<p class="note" style="margin-top:0">Antrenman, kayıt, program ve rank her zaman ücretsiz. Premium ile yapay zekâ özellikleri açılır:</p>
+    <ul class="note" style="margin:6px 0 10px;padding-left:20px"><li>Fotoğraftan kalori (günde ${(P.limit&&P.limit.foto)||5} fotoğraf)</li><li>"Ne yesem?" ve "Dolapta ne var?" için Claude önerileri</li><li>Market fiyatlarını internetten güncelleme</li></ul>`;
+    if(app){if(!offers){h+='<p class="note">Fiyatlar yükleniyor…</p>';premTeklif()}
+      else if(offers.length)h+=`<div class="q">${offers.map((o,i)=>{const f=o.fazlar[o.fazlar.length-1]||{},ilk=o.fazlar.length>1?o.fazlar[0]:null;return `<button type="button" class="btn ${o.plan==='yillik'?'k':'g'}" data-pr="${i}" ${premBusy?'disabled':''}>${esc(planAd(o.plan))} · ${esc(f.fiyat||'')}${ilk&&ilk.mikro===0?' (ücretsiz deneme)':''}</button>`}).join('')}</div>`;
+      else h+=`<p class="note">${esc(offErr)}</p>`;
+      h+=`<div class="q" style="margin-top:8px"><button type="button" class="btn g" id="prRes" ${premBusy?'disabled':''}>Satın alımları geri yükle</button></div>`}
+    else h+='<p class="note">Premium aboneliği Ritim Android uygulamasından alınır. Telefonunda aldığın abonelik o telefonda çalışır.</p>';
+    h+='<p class="note">Ödemeyi Google Play alır; kart bilgin Ritim\'e hiç gelmez. Aboneliği istediğin zaman Google Play &gt; Abonelikler\'den iptal edebilirsin.</p>'}
+  if((on||getKey())&&!rz.yurtdisi)h+=`<p class="note"><b>Yapay zekâ için rıza gerekli:</b> fotoğraf ve beslenme bilgilerin yanıt için yurt dışına (Anthropic, ABD) gönderilir. <button type="button" class="btn g" id="prRiza" style="min-height:0;padding:4px 10px;font-size:13px">Rıza ver</button></p>`;
+  if(premMsg)h+=`<p class="note"><b>${premMsg}</b></p>`;
+  el.innerHTML=h}
+$('premP').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(b){premAl(+b.dataset.pr);return}
+  if(e.target.closest('#prRes'))premGeriYukle(false);
+  if(e.target.closest('#prMan')){const R=RP_();R&&R.billingManage({urun:PREM_URUN}).catch(()=>{})}
+  if(e.target.closest('#prRiza')){rizaKaydet({yurtdisi:true});toast('Rızan kaydedildi',null)}});
+
+// --- yapay zekâya giden istekler: kendi anahtarın varsa doğrudan, yoksa premium sunucusu üzerinden
+function aiHazir(ne){if(getKey()){if(!rizaGet().yurtdisi){aiYonlendir(ne+' için yurt dışı aktarım rızası gerekiyor.');return false}return true}
+  if(!premAktif()){aiYonlendir(ne+' Premium özelliğidir.');premYenile(true);return false}
+  if(!rizaGet().yurtdisi){aiYonlendir(ne+' için yurt dışı aktarım rızası gerekiyor.');return false}return true}
+function aiYonlendir(msg){premMsg=msg;location.hash='#profil';setTimeout(()=>{renderPrem();const p=$('premP');p&&p.scrollIntoView({behavior:'smooth',block:'center'})},120)}
+async function aiProxy(tur,body,signal){const j=await api('ai',{tur,...body},signal);
+  if(j.ok){const P=premGet();if(P.kullanim&&P.limit&&j.kalan!=null){P.kullanim[tur]=(P.limit[tur]||0)-j.kalan;premSetL(P)}return parseJSON(j.text||'')}
+  if(j.sebep==='premium'){premSetL({...premGet(),aktif:false});renderPrem()}
+  const e=new Error(j.sebep||'ai');e.code=j.sebep;e.limit=j.limit;throw e}
+const AIH={gunluk:e=>`Bugünkü ${e.limit||''} hakkın doldu, yarın yenilenir.`,aylik:()=>'Bu ayki kullanım tavanına ulaştın.',premium:()=>'Bu özellik Premium ile açılır.',
+  riza:()=>'Önce Profil > Ritim Premium bölümünden yurt dışı aktarım rızası ver.',hiz:()=>'Biraz yavaş, birkaç saniye sonra tekrar dene.',auth:()=>'Hesabın doğrulanamadı, uygulamayı yeniden aç.',
+  ag:()=>'İnternet yok, bağlanınca tekrar dene.',refused:()=>'Bu istek için sonuç üretilemedi.',kapali:()=>'Sunucu ayarlı değil.'};
+const aiHata=err=>err&&err.code&&AIH[err.code]?AIH[err.code](err):null;
+
+// --- hesap ve veriler
+let silArm=false,hesMsg='';
+function renderHesap(){const el=$('hesP');if(!el)return;const r=rizaGet(),{id}=kimlik();
+  el.innerHTML=`<p class="note" style="margin-top:0">Onay tarihi: ${r.at?new Date(r.at).toLocaleString('tr-TR'):'-'} (metin sürümü ${esc(r.v||'-')})</p>
+  <label class="chk"><input type="checkbox" id="hzS" ${r.saglik?'checked':''}><span>Sağlık verilerimin telefonumda işlenmesine açık rıza (zorunlu)</span></label>
+  <label class="chk"><input type="checkbox" id="hzY" ${r.yurtdisi?'checked':''}><span>Yapay zekâ için yurt dışına (Anthropic, ABD) aktarım rızası (isteğe bağlı)</span></label>
+  <div class="q" style="margin-top:8px"><button type="button" class="btn g" data-doc="kvkk">KVKK aydınlatma metni</button><button type="button" class="btn g" data-doc="privacy">Gizlilik politikası</button></div>
+  <p class="note">Cihaz kimliğin: <code style="user-select:all">${esc(id)}</code><br>KVKK başvurularında bu kimliği yazarsan kaydını bulabiliriz. Adın, e-postan ya da telefon numaran bizde yok.</p>
+  ${premAktif()?'<p class="note"><b>Aboneliğin var:</b> verilerini silmek aboneliği durdurmaz. Önce Google Play &gt; Abonelikler\'den iptal et.</p>':''}
+  <div class="q" style="margin-top:8px"><button type="button" class="btn g" id="hzSil" style="color:var(--bad,#d33)">${silArm?'Emin misin? Geri alınamaz, tekrar dokun':'Hesabımı ve tüm verilerimi sil'}</button></div>
+  <p class="note">Sunucudaki kaydın (cihaz kimliği, rıza, abonelik bağlantısı, kullanım sayıları, sıralama) ve bu telefondaki tüm kayıtların silinir. Kendi Supabase yedeğin varsa onu kendi hesabından silmelisin.</p>
+  ${hesMsg?`<p class="note"><b>${esc(hesMsg)}</b></p>`:''}`}
+$('hesP').addEventListener('change',e=>{
+  if(e.target.id==='hzY'){rizaKaydet({yurtdisi:e.target.checked});toast(e.target.checked?'Rızan kaydedildi':'Rızan geri alındı; yapay zekâ özellikleri kapandı',null)}
+  if(e.target.id==='hzS'&&!e.target.checked){e.target.checked=true;hesMsg='Ritim sağlık verisi olmadan çalışamaz. Rızanı geri almak istiyorsan aşağıdaki düğmeyle tüm verilerini sil.';renderHesap()}});
+$('hesP').addEventListener('click',async e=>{const d=e.target.closest('[data-doc]');if(d){openDoc(d.dataset.doc);return}
+  if(!e.target.closest('#hzSil'))return;
+  if(!silArm){silArm=true;renderHesap();setTimeout(()=>{silArm=false;renderHesap()},5000);return}
+  silArm=false;hesMsg='Siliniyor…';renderHesap();
+  const j=await api('sil');
+  if(!j.ok&&j.sebep!=='kapali'){hesMsg=j.sebep==='ag'?'İnternet yok. Sunucudaki kaydının da silinmesi için internete bağlanıp tekrar dene.':'Sunucuya ulaşılamadı, biraz sonra tekrar dene.';renderHesap();return}
+  try{Object.keys(localStorage).filter(k=>k.startsWith('ritim')).forEach(k=>localStorage.removeItem(k))}catch(err){}
+  try{indexedDB.deleteDatabase('ritim-photos')}catch(err){}
+  try{const R=RP();R&&R.backupChanged&&R.backupChanged()}catch(err){}
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font:18px/1.5 system-ui';ov.innerHTML='<div><h2>Verilerin silindi</h2><p>Sunucudaki kaydın ve bu telefondaki tüm verilerin silindi.</p></div>';document.body.appendChild(ov);setTimeout(()=>location.reload(),2500)});
+
+// --- takma ad filtresi (sunucudaki nick_temiz ile aynı mantık; asıl kontrol sunucuda)
+const NICK_YASAK=['amk','amq','aminako','amina','amcik','amck','orospu','orosbu','orspu','pic','pezevenk','gavat','yavsak','yarak','yarrak','sik','sikt','sikerim','siktir','sokuk','got','gotveren','ibne','ipne','kahpe','kaltak','surtuk','fahise','dalyarak','tasak','tassak','ananiz','anani','bacini','yavsag','serefsiz','haysiyetsiz','pust','kevase','gerizekal','salak','aptal','dangalak','fuck','shit','bitch','cunt','dick','pussy','nigger','nigga','fag','whore','slut','porn','sex','nazi','hitler','isis','pkk','teror'];
+function nickTemiz(p){let n=String(p||'').toLowerCase();const a='ıişsğgüuöoçcâaîiûu0o1i3e4a5s7t@a$s!i|i';for(let i=0;i<a.length;i+=2)n=n.split(a[i]).join(a[i+1]);
+  n=n.replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
+  if(/(https?|www|com|net|org|tme|telegram|whatsap|instagram|onlyfans)/.test(n)||/^(admin|yonetici|moderator|destek|ritim|ritimtest|sistem|resmi|official)/.test(n))return false;
+  return !NICK_YASAK.some(k=>k.length<=3?(n===k||n.startsWith(k)):n.includes(k))}
+
+// --- açılış
+function premBoot(){if(!rizaTamam())return;rizaGonder();premYenile(false);
+  const R=RP_();if(R){try{R.addListener('satinAlim',ev=>premGonder(ev.satinAlimlar,false))}catch(e){}
+    const g=premGet();if(!premAktif()&&(!g.rs||Date.now()-g.rs>864e5)){premSetL({...g,rs:Date.now()});setTimeout(()=>premGeriYukle(true),2500)}}}
+addEventListener('online',()=>{rizaGonder();premYenile(false)});
+
 const c0=readCache();
 if(c0){S.profile={...DEFP,...c0.profile};S.days=c0.days;
   if(!S.profile.rv2){Object.assign(S.profile,{goal:'ver',pace:0.25,target:S.profile.target||68,rv2:true});cache()}}
 else{Object.assign(S.profile,ME);S.days={'2026-12-05':{...blank(),weight:73,waist:87,meas:{sagKol:33,gogus:96,bel:87}}};cache()}
 const fromLink=setupFromHash();
 syncWD();route();render();renderPhotos();renderRem();renderGbk();setTimeout(()=>{stepSync();notifBoot()},1200);
-if(!S.profile.ob)setTimeout(()=>openOB(0),300);else setTimeout(maybeCI,300);
+const basla=()=>{renderPrem();renderHesap();premBoot();if(!S.profile.ob)setTimeout(()=>openOB(0),300);else setTimeout(maybeCI,300)};
+renderPrem();renderHesap();if(rizaTamam())basla();else setTimeout(()=>openKV(basla),200);
 let lastDay=TODAY();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(lastDay!==TODAY()){lastDay=TODAY();sel=TODAY();planPick=null;render()}maybeCI();stepSync()});
 setSync(fromLink?'Bilgilerin yüklendi. Veriler bu telefonda saklanıyor.':'Veriler bu telefonda saklanıyor, Profil sekmesinden yedek alabilirsin.');
 if('serviceWorker' in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
