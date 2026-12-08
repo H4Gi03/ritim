@@ -206,8 +206,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .tban.warn{background:color-mix(in srgb,var(--pr) 16%,var(--card));border-color:color-mix(in srgb,var(--pr) 50%,transparent)}
 .tban p{margin:0 0 8px}.tban p:last-child{margin:0}
 .bmap{display:block;width:100%;max-width:420px;margin:0 auto}
-.bmap .rg{cursor:pointer;stroke:var(--bg);stroke-width:1.2;transition:fill .3s}
-.bmap .rg:hover{filter:brightness(1.15)}.bmap .nt{fill:color-mix(in srgb,var(--ink) 14%,var(--card))}
+.bmap .rg{cursor:pointer;stroke:var(--bg);stroke-width:.7;transition:fill .3s}
+.bmap .rg:hover{filter:brightness(1.15)}.bmap .nt{fill:color-mix(in srgb,var(--ink) 17%,var(--card))}
+.bmap .sil{fill:color-mix(in srgb,var(--ink) 8%,var(--card));stroke:none}.bmap .ln{fill:none;stroke:var(--card);stroke-width:1;pointer-events:none;opacity:.7}
 .bmap text{font:600 10px Inter,sans-serif;fill:var(--mut)}
 .reclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
 .reclist div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card2);font-size:14px}.reclist b{display:block;font:800 22px Archivo,sans-serif;font-stretch:80%}
@@ -517,20 +518,23 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
         <div class="panel">
           <h3 style="margin-top:0">Hatırlatmalar</h3>
           <p class="note" style="margin-top:0" id="remNote"></p>
+          <div id="notifSt"></div>
           <div id="remRows"></div>
           <button type="button" class="btn g" id="remSave" style="margin-top:10px">Hatırlatmaları kaydet</button>
           <p class="note" id="remMsg"></p>
         </div>
         <div class="panel">
           <h3 style="margin-top:0">Bulut yedekleme</h3>
-          <p class="note" style="margin-top:0">Ücretsiz bir Supabase projesine otomatik yedek alır; telefon değişse de verilerin kaybolmaz. Fotoğraflar yedeğe dahil değil.</p>
+          <div id="gbk"></div>
+          <details><summary style="cursor:pointer;color:var(--mut);margin:6px 0">Kendi Supabase hesabına da yedekle (isteğe bağlı)</summary>
+          <p class="note" style="margin-top:6px">Ücretsiz bir Supabase projesine anlık yedek alır; bilgisayardan da erişebilirsin. Fotoğraflar bu yedeğe dahil değil.</p>
           <div id="clOut">
             <div class="row"><div><label for="clUrl">Proje adresi</label><input id="clUrl" placeholder="https://xxxx.supabase.co"></div><div><label for="clAnon">Anon key</label><input id="clAnon" type="password" autocomplete="off"></div></div>
             <div class="row"><div><label for="clMail">E-posta</label><input id="clMail" type="email" autocomplete="email"></div><div><label for="clPass">Şifre</label><input id="clPass" type="password" autocomplete="current-password"></div></div>
             <div class="q"><button type="button" class="btn k" id="clIn">Giriş yap</button><button type="button" class="btn g" id="clUp">Hesap oluştur</button></div>
           </div>
           <div id="clInW" hidden><p id="clWho" style="margin:0 0 10px;font-weight:600"></p><div class="q"><button type="button" class="btn k" id="clPush">Şimdi yedekle</button><button type="button" class="btn g" id="clPull">Buluttan geri yükle</button><button type="button" class="btn g" id="clOutB">Çıkış</button></div></div>
-          <p class="note" id="clMsg"></p>
+          <p class="note" id="clMsg"></p></details>
         </div>
         <div class="panel">
           <h3 style="margin-top:0">Fotoğraftan kalori</h3>
@@ -657,8 +661,9 @@ function setupFromHash(){
 const LS='ritim.v1';
 function cache(){SV++;try{if(!S.sample)localStorage.setItem(LS,JSON.stringify({profile:S.profile,days:S.days}))}catch(e){}}
 function readCache(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');return v&&v.days?v:null}catch(e){return null}}
+let bkT=null;
 function save(id){
-  cache();clSchedule();
+  cache();clSchedule();clearTimeout(bkT);bkT=setTimeout(()=>{const rp=RP();if(rp)rp.backupChanged().catch(()=>{})},20000);
   return;
   clearTimeout(timers[id]);
   timers[id]=setTimeout(()=>{delete timers[id];flush(id)},500);
@@ -1196,13 +1201,25 @@ function remCfg(){return {train:{on:true,t:'16:00'},ci:{on:true,t:'09:00'},week:
 function renderRem(){const c=remCfg(),app=!!LN();
   $('remNote').textContent=app?'Bildirimler telefonun saatine göre her gün gönderilir.':'Bildirimler Android uygulamasında çalışır. Tarayıcıda ayarları şimdiden kaydedebilirsin.';
   $('remRows').innerHTML=REMS.map(([k,l])=>`<div class="q" style="align-items:center;margin:6px 0"><label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin:0;flex:1"><input type="checkbox" data-rk="${k}" ${c[k]&&c[k].on?'checked':''} style="width:22px;min-height:22px"> ${l}</label><input type="time" data-rt="${k}" value="${(c[k]&&c[k].t)||'08:00'}" style="width:8em"></div>`).join('')}
+async function notifCheck(){const ln=LN();if(!ln)return null;try{const p=await ln.checkPermissions();let ex='granted';try{if(ln.checkExactNotificationSetting)ex=(await ln.checkExactNotificationSetting()).exact_alarm||'granted'}catch(e){}return {d:p.display,ex}}catch(e){return null}}
+async function renderNotif(){const el=$('notifSt');if(!el)return;const st=await notifCheck();if(!st){el.innerHTML='';return}
+  el.innerHTML=st.d!=='granted'?`<div class="tban warn"><p><b>Bildirim izni kapalı.</b> Hatırlatmaların gelmesi için izin ver.</p><button type="button" class="btn k" data-nf="${st.d==='denied'?'set':'ask'}">${st.d==='denied'?'Telefon ayarlarını aç':'Bildirimlere izin ver'}</button></div>`
+    :st.ex!=='granted'?`<div class="tban"><p><b>Bildirimler açık</b> ama tam saatinde gelmeyebilir. "Alarm ve hatırlatıcı" iznini açarsan dakikası dakikasına gelir.</p><button type="button" class="btn g" data-nf="exact">İzni aç</button></div>`
+    :`<p class="note" style="margin:0 0 8px">✓ Bildirim izni açık. Xiaomi telefonlarda hatırlatmalar kaçarsa Ayarlar > Uygulamalar > Ritim'de "Otomatik başlatma"yı aç ve pil tasarrufunu "Kısıtlama yok" yap.</p>`}
+$('notifSt').addEventListener('click',async e=>{const b=e.target.closest('[data-nf]');if(!b)return;const ln=LN(),k=b.dataset.nf;
+  try{if(k==='ask'){$('remMsg').textContent=await applyRem()}else if(k==='set'){const rp=RP();if(rp)await rp.openSettings()}else if(ln.changeExactNotificationSetting)await ln.changeExactNotificationSetting()}catch(err){}
+  renderNotif()});
+// Uygulama açılınca izin varsa hatırlatmaları sessizce yeniden kurar; ilk açılışta bir kez izin ister.
+async function notifBoot(){const ln=LN();if(!ln||!S.profile.ob)return;const st=await notifCheck();if(!st)return;
+  if(st.d==='granted'||(st.d!=='denied'&&!S.profile.notifAsked)){if(st.d!=='granted'){S.profile.notifAsked=true;save('profile')}const m=await applyRem();if(st.d!=='granted'&&/kuruldu/.test(m))toast('Hatırlatmalar kuruldu',null)}
+  renderNotif()}
 async function applyRem(){const ln=LN();if(!ln)return 'Ayarlar kaydedildi.';
   try{const perm=await ln.requestPermissions();if(perm.display!=='granted')return 'Bildirim izni verilmedi. Telefon ayarlarından Ritim için bildirimleri aç.';
     const ids=[];for(let i=1;i<=20;i++)ids.push(i);await ln.cancel({notifications:ids.map(id=>({id}))});
     const c=remCfg(),list=[];let id=1;
     for(const [k,,items] of REMS){if(!(c[k]&&c[k].on)){id+=items.length;continue}for(const it of items){const [h,m]=((c[k].t)||it[0]).split(':').map(Number);if(k==='week'){list.push({id:18,title:it[1],body:it[2],schedule:{on:{weekday:1,hour:h,minute:m},allowWhileIdle:true}});id++}else if(k==='train'){for(const wd of Object.keys(TRAIN_WD).map(w=>+w+1))list.push({id:10+wd,title:it[1],body:it[2],schedule:{on:{weekday:wd,hour:h,minute:m},allowWhileIdle:true}});id++}else list.push({id:id++,title:it[1],body:it[2],schedule:{on:{hour:h,minute:m},allowWhileIdle:true}})}}
     if(list.length)await ln.schedule({notifications:list});return list.length+' hatırlatma kuruldu.'}catch(e){return 'Hatırlatmalar kurulamadı.'}}
-$('remSave').onclick=async()=>{const c={};REMS.forEach(([k])=>{const cb=document.querySelector(`[data-rk="${k}"]`),tm=document.querySelector(`[data-rt="${k}"]`);c[k]={on:cb.checked,t:tm?tm.value:null}});S.profile.rem=c;save('profile');$('remMsg').textContent=await applyRem()};
+$('remSave').onclick=async()=>{const c={};REMS.forEach(([k])=>{const cb=document.querySelector(`[data-rk="${k}"]`),tm=document.querySelector(`[data-rt="${k}"]`);c[k]={on:cb.checked,t:tm?tm.value:null}});S.profile.rem=c;save('profile');$('remMsg').textContent=await applyRem();renderNotif()};
 
 // --- bulut yedekleme (Supabase)
 const CLK='ritim.cloud';let SB=null,sbUser=null,clTimer=null;
@@ -1227,6 +1244,8 @@ let pullArm=false;$('clPull').onclick=()=>{if(!pullArm){pullArm=true;$('clPull')
 $('clOutB').onclick=async()=>{const c=await sb();if(c)await c.auth.signOut();sbUser=null;clUI();$('clMsg').textContent='Çıkış yapıldı.'};
 (async()=>{if(!clCfg())return clUI();try{const c=await sb();const {data}=await c.auth.getSession();sbUser=data.session?data.session.user:null}catch(e){}clUI()})();
 
+function renderGbk(){const el=$('gbk');if(!el)return;el.innerHTML=isApp()?`<div class="tban" style="background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:color-mix(in srgb,var(--ok) 45%,transparent)"><p><b>☁️ Google yedeği açık.</b> Kayıtların, programın ve fotoğrafların telefonundaki Google hesabına otomatik yedeklenir (günde bir kez, telefon şarjdayken ve Wi-Fi'deyken). Telefon değişirse aynı Google hesabıyla Ritim'i kurduğunda geri gelir.</p><p class="note" style="margin:0">Telefonda Ayarlar > Google > Yedekleme açık olmalı. Ek bir hesap gerekmez.</p></div>`
+  :`<p class="note" style="margin-top:0">Tarayıcıda veriler bu cihazda durur. Android uygulamasında Google yedeği otomatik çalışır.</p>`}
 function renderExtra(){renderMPlan();renderTheme();renderFavs();renderStrength();renderVolume();renderWeek();renderBadges()}
 
 // --- beslenme programı
@@ -1350,21 +1369,32 @@ function recovery(){const now=Date.now(),f={};GROUPS.forEach(g=>f[g]=0);
   for(const s of sessions()){if(s.k<add(TODAY(),-3))continue;const g=groupOf(s.name);if(f[g]==null)continue;let h=(now-(pk(s.k).getTime()+17*36e5))/36e5;if(h<0)h=0;const W=BIG.has(g)?72:48;if(h>=W)continue;f[g]+=s.done*9*(1-h/W)}
   const r={};for(const g in f)r[g]=Math.max(0,Math.round(100-f[g]));return r}
 const recCol=p=>p>=90?'var(--ok)':p>=60?'var(--pr)':'var(--kc)';
-function bodyMap(fill){const F=(r,shape)=>{const c=fill(r);return shape.replace('/>',` class="rg ${c?'':'nt'}" ${c?`fill="${c}"`:''} data-rg="${r}"><title>${r}</title></${shape.match(/^<(\w+)/)[1]}>`)};
-  const sym=(r,t,a,b)=>F(r,t.replace('$X',a))+F(r,t.replace('$X',b));
-  const NT=s=>s.replace('/>',' class="nt"/>');
-  const side=(o,front)=>NT(`<circle cx="${50+o}" cy="15" r="10"/>`)+NT(`<rect x="${46+o}" y="24" width="8" height="7"/>`)+
-    sym('Omuz',`<ellipse cx="$X" cy="38" rx="8" ry="6"/>`,33+o,67+o)+
-    (front?F('Karın',`<rect x="${40+o}" y="49" width="20" height="31" rx="5"/>`)+sym('Göğüs',`<rect x="$X" y="32" width="13" height="16" rx="5"/>`,36.5+o,50.5+o)
-      :F('Sırt',`<path d="M${35+o} 31 L${65+o} 31 L${68+o} 45 L${62+o} 67 L${38+o} 67 L${32+o} 45 Z"/>`)+F('Sırt',`<rect x="${40+o}" y="68" width="20" height="12" rx="3"/>`))+
-    sym(front?'Biceps':'Triceps',`<ellipse cx="$X" cy="54" rx="4.8" ry="10"/>`,26+o,74+o)+
-    sym('Ön kol',`<ellipse cx="$X" cy="75" rx="4.2" ry="10"/>`,22+o,78+o)+
-    (front?NT(`<rect x="${38+o}" y="81" width="24" height="10" rx="4"/>`):sym('Kalça',`<ellipse cx="$X" cy="90" rx="8.5" ry="9"/>`,42.5+o,57.5+o))+
-    sym('Bacak',`<ellipse cx="$X" cy="${front?114:122}" rx="7.5" ry="${front?21:18}"/>`,43+o,57+o)+
-    sym('Baldır',`<ellipse cx="$X" cy="163" rx="5.8" ry="15"/>`,43+o,57+o)+
-    NT(`<ellipse cx="${42+o}" cy="185" rx="5" ry="3"/>`)+NT(`<ellipse cx="${58+o}" cy="185" rx="5" ry="3"/>`)+
-    `<text x="${50+o}" y="205" text-anchor="middle">${front?'Ön':'Arka'}</text>`;
-  return side(0,true)+side(100,false)}
+// İnsansı vücut haritası: ön ve arka görünüm. Kaslar soldan çizilir, sağ taraf aynalanır.
+const BM={sil:['M40 26C34 29 29 30 26 33C20 35 17 42 17 50C16 58 16 64 15 71C13 80 11 90 11 98C10 104 13 110 16 108C18 106 17 100 18 97C20 88 23 80 24 72C25 66 26 60 27 54L29 60C32 68 35 76 35 84C34 90 33 96 34 102C33 114 34 128 37 140C36 152 37 170 39 184L37 190C37 194 46 194 46 190L45 184C47 170 48 152 47 140C49 128 50 116 50 106L50 26Z','M50 26L43 26L43 20L50 20Z'],
+  front:[['Omuz','M27 32C21 33 17 40 17 47C21 46 24 44 27 43C29 40 31 37 34 35C32 33 29 32 27 32Z'],
+    ['Göğüs','M35 35C40 33 46 33 49.5 34L49.5 50C44 53 37 52 33 48C30 45 29 41 30 38C31 36 33 35 35 35Z'],
+    ['Sırt','M42 26.5C38 29 33 30.5 29.5 32.5L35 33.5C39 31.5 41.5 30 43.5 29Z'],
+    ['Biceps','M18.5 49C21 46 25 45 26.5 47C26.5 54 24.5 62 22.5 67C20.5 68.5 18 67.5 17 65C17 59 17.5 54 18.5 49Z'],
+    ['Ön kol','M16 71C18 69 22 69 23.5 72C22.5 80 19.5 90 17.5 97C15.5 98.5 13 97.5 12.5 96C12.5 88 14 79 16 71Z'],
+    ['Karın','M49.5 52.5L49.5 93C45.5 93 42.5 90 41.5 86C40.5 76 40.5 64 41.5 55.5C44 53.5 47 52.8 49.5 52.5Z'],
+    ['Karın','M39.5 56C37 62 36 72 37 81C38 86 39.5 88 40.5 88C39.5 78 39.2 66 39.5 56Z'],
+    ['Bacak','M35.5 103C34 113 35 126 38 136C41 139 45 139 47 136C49 126 50 115 49.5 107C45 104 40 102.5 35.5 103Z'],
+    ['Baldır','M38.5 145C37.5 155 38.5 167 40.5 178L43.5 178C45.5 167 46.5 155 46 145C43.5 143 40.5 143 38.5 145Z']],
+  back:[['Sırt','M50 23C46 26.5 38 29.5 30.5 32.5C37 35 43 38.5 47 46L50 57Z'],
+    ['Omuz','M27 32C21 33 17 40 17 47C22 46 26 43 29 40C30.5 37 30.5 34.5 27 32Z'],
+    ['Sırt','M32.5 40C38 42 44 47 48 57L49.5 68C45 72 40 74 37 72C35 64 33 56 31 48C31 44 31.5 41 32.5 40Z'],
+    ['Sırt','M49.5 70L49.5 90C46 90 43.5 88.5 42.5 86C42.5 80 43 76 44 72.5C46 71 48 70.2 49.5 70Z'],
+    ['Triceps','M18.5 49C21 46 25.5 45 27.5 47C27.5 54 25.5 62 23 67C21 68.5 18 67.5 17 65C17 59 17.5 54 18.5 49Z'],
+    ['Ön kol','M16 71C18 69 22 69 23.5 72C22.5 80 19.5 90 17.5 97C15.5 98.5 13 97.5 12.5 96C12.5 88 14 79 16 71Z'],
+    ['Kalça','M49.5 92C44 90 38 92 35.5 98C34.5 105 36.5 111 41.5 113C46 114.5 48.8 112.5 49.8 110Z'],
+    ['Bacak','M37 116.5C36 124 37 132 39 139L47 139C48.8 131 49.2 123 48.5 115.5C44 115 40 115.5 37 116.5Z'],
+    ['Baldır','M38.5 145C36.5 152 37 160 40 166.5C42 168.5 45 168.5 46.5 166.5C48.5 160 48.5 152 46.5 145C43.5 143 40.5 143 38.5 145Z']]};
+const bmMir=d=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,x,y)=>+(100-x).toFixed(2)+' '+y);
+function bodyMap(fill){const sil=BM.sil.map(d=>`<path class="sil" d="${d}"/><path class="sil" d="${bmMir(d)}"/>`).join('')+'<ellipse class="sil" cx="50" cy="13.5" rx="8.5" ry="10.5"/>';
+  const mus=(r,d)=>{const c=fill(r);return [d,bmMir(d)].map(x=>`<path d="${x}" class="rg ${c?'':'nt'}" ${c?`fill="${c}"`:''} data-rg="${r}"><title>${r}</title></path>`).join('')};
+  const abs='<path class="ln" d="M50 53V92M42 63.5H58M42 73.5H58M42 83H58"/>';
+  const fig=(k,o)=>`<g transform="translate(${o} 0)">${sil}${BM[k].map(([r,d])=>mus(r,d)).join('')}${k==='front'?abs:'<path class="ln" d="M50 58V90"/>'}<text x="50" y="206" text-anchor="middle">${k==='front'?'Ön':'Arka'}</text></g>`;
+  return fig('front',0)+fig('back',100)}
 function renderRecovery(){const r=recovery(),txt=$('recList');if(!txt)return;
   $('recMap').innerHTML=bodyMap(reg=>{const g=regG(reg);return r[g]!=null?recCol(r[g]):null});
   txt.innerHTML=GROUPS.map(g=>`<div><b style="color:${recCol(r[g])}">%${r[g]}</b>${g}</div>`).join('')}
@@ -1463,7 +1493,7 @@ function obFinish(useNew){const o={...OB};delete o.wt;const P={ob:o,filled:true,
   Object.assign(S.profile,P);if(OB.wt&&OB.wt!==lastWeight(TODAY()))(S.days[TODAY()]||(S.days[TODAY()]=blank())).weight=OB.wt;
   $('obm').classList.remove('on');
   if(useNew)applyPlan(obPlan);else{save('profile');render()}
-  toast(useNew?'Programın hazır, Antrenman sekmesinde':'Bilgilerin kaydedildi',null);if(useNew)location.hash='#antrenman';setTimeout(maybeCI,400)}
+  toast(useNew?'Programın hazır, Antrenman sekmesinde':'Bilgilerin kaydedildi',null);if(useNew)location.hash='#antrenman';setTimeout(maybeCI,400);setTimeout(()=>{notifBoot();stepSync()},900)}
 $('obBox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;obRead();const m=$('obMsg');
   if(t.dataset.ob){const k=t.dataset.ob,v=t.dataset.v;OB[k]=k==='min'||k==='lvl'?+v:v;obPlan=null;drawOB();return}
   if(t.dataset.obm){const k=t.dataset.obm,v=t.dataset.v,a=OB[k];OB[k]=a.includes(v)?a.filter(x=>x!==v):[...a,v];obPlan=null;drawOB();return}
@@ -1565,9 +1595,24 @@ $('fastP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.fe){const h=(Date.now()-F.start)/36e5;cancelNotify([9100]);S.profile.fast={p:F.p};mut(TODAY(),d=>{d.fast={h:+h.toFixed(1),p:F.p,ok:h>=F.p}});toast(fmt(h,1)+' saat oruç kaydedildi',null)}});
 
 // --- adım
-$('steps').addEventListener('change',e=>mut(sel,d=>{d.steps=numOrNull(e.target.value)}));
+$('steps').addEventListener('change',e=>mut(sel,d=>{d.steps=numOrNull(e.target.value);delete d.stepsA}));
+// Android uygulamasında telefonun kendi adım sayacından otomatik okunur (RitimPlugin.java).
+let _rp=null;const RP=()=>{if(!isApp())return null;if(!_rp){const C=window.Capacitor;_rp=(C.Plugins&&C.Plugins.Ritim)||(C.registerPlugin&&C.registerPlugin('Ritim'))||null}return _rp};
+let stepSt=null;
+async function stepSync(){const rp=RP();if(!rp)return;
+  try{stepSt=await rp.stepsStatus();if(!stepSt.sensor||!stepSt.granted){renderSteps();return}
+    const r=await rp.steps();if(!r||!r.ok||S.sample)return;let ch=false;
+    for(const [k,v] of Object.entries(r.days||{})){if(!(v>0))continue;const d=S.days[k],cur=d&&d.steps||0;
+      if(d&&!d.stepsA&&cur>=v)continue;if(d&&d.stepsA&&cur===v)continue;
+      const x=d||(S.days[k]=blank());x.steps=v;x.stepsA=true;ch=true}
+    if(ch){cache();render()}else renderSteps()}catch(e){}}
 function renderSteps(){const d=get(sel),st=d.steps||0,kg=lastWeight(sel)||75,goal=S.profile.stepGoal||8000;setVal('steps',d.steps);
-  $('stepInfo').innerHTML=st?`<div class="meter"><i style="width:${Math.min(100,st/goal*100)}%;background:var(--ok)"></i></div>${fmt(st)} / ${fmt(goal)} adım · yaklaşık ${fmt(st*0.0005*kg)} kcal yaktın${st>=goal?' · hedef tamam ✓':''}`:`Günlük adım hedefin ${fmt(goal)}. Telefonundaki sağlık uygulamasındaki (Mi Fitness, Google Fit) adım sayısını yaz; yağ yakımına büyük katkısı var.`}
+  const auto=stepSt&&stepSt.sensor&&stepSt.granted,con=stepSt&&stepSt.sensor&&!stepSt.granted?`<button type="button" class="btn g" id="stepCon" style="margin-top:8px">👟 Adımları telefondan otomatik al</button>`:'';
+  $('stepInfo').innerHTML=(st?`<div class="meter"><i style="width:${Math.min(100,st/goal*100)}%;background:var(--ok)"></i></div>${fmt(st)} / ${fmt(goal)} adım · yaklaşık ${fmt(st*0.0005*kg)} kcal yaktın${st>=goal?' · hedef tamam ✓':''}${d.stepsA?' · telefonun adım sayacından':''}`
+    :auto?`Adımların telefonun adım sayacından otomatik geliyor. Hedefin günde ${fmt(goal)} adım. İlk gün, izin verdiğin andan itibaren sayılır.`
+    :`Günlük adım hedefin ${fmt(goal)}. ${con?'Telefonunun adım sayacını bağlarsan her gün kendiliğinden yazılır.':'Telefonundaki sağlık uygulamasındaki (Mi Fitness, Google Fit) adım sayısını yaz; yağ yakımına büyük katkısı var.'}`)+con}
+$('stepInfo').addEventListener('click',async e=>{if(!e.target.closest('#stepCon'))return;const rp=RP();if(!rp)return;
+  try{stepSt=await rp.stepsPermission();if(stepSt.granted){toast('Adım sayacı bağlandı',null);stepSync()}else{renderSteps();toast('İzin verilmedi. Ayarlar > Uygulamalar > Ritim > İzinler > Fiziksel aktivite',null)}}catch(err){}});
 
 // --- haftalık özet paylaşımı
 function weekExtra(){const ws=weekStart(TODAY()),ks=[];for(let k=ws;k<=TODAY();k=add(k,1))ks.push(k);
@@ -1652,9 +1697,9 @@ if(c0){S.profile={...DEFP,...c0.profile};S.days=c0.days;
   if(!S.profile.rv2){Object.assign(S.profile,{goal:'ver',pace:0.25,target:S.profile.target||68,rv2:true});cache()}}
 else{Object.assign(S.profile,ME);S.days={'2026-12-05':{...blank(),weight:73,waist:87,meas:{sagKol:33,gogus:96,bel:87}}};cache()}
 const fromLink=setupFromHash();
-syncWD();route();render();renderPhotos();renderRem();
+syncWD();route();render();renderPhotos();renderRem();renderGbk();setTimeout(()=>{stepSync();notifBoot()},1200);
 if(!S.profile.ob)setTimeout(()=>openOB(0),300);else setTimeout(maybeCI,300);
-let lastDay=TODAY();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(lastDay!==TODAY()){lastDay=TODAY();sel=TODAY();planPick=null;render()}maybeCI()});
+let lastDay=TODAY();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(lastDay!==TODAY()){lastDay=TODAY();sel=TODAY();planPick=null;render()}maybeCI();stepSync()});
 setSync(fromLink?'Bilgilerin yüklendi. Veriler bu telefonda saklanıyor.':'Veriler bu telefonda saklanıyor, Profil sekmesinden yedek alabilirsin.');
 if('serviceWorker' in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

@@ -31,8 +31,16 @@ jobs:
           sed -i 's/applicationId "io.github.h4gi03.ritim"/applicationId "io.github.h4gi03.ritim.test"/' android/app/build.gradle
           sed -i 's#<string name="app_name">Ritim</string>#<string name="app_name">Ritim Test</string>#; s#<string name="title_activity_main">Ritim</string>#<string name="title_activity_main">Ritim Test</string>#' android/app/src/main/res/values/strings.xml
           grep -n applicationId android/app/build.gradle
+      - name: Kalıcı anahtar (test sürümü her güncellemede üstüne kurulabilsin)
+        if: ${{ secrets.RITIM_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.RITIM_KEYSTORE_BASE64 }}" | base64 -d > $RUNNER_TEMP/ritim.jks
+          echo "RITIM_KEYSTORE=$RUNNER_TEMP/ritim.jks" >> $GITHUB_ENV
       - name: Test APK
         working-directory: android
+        env:
+          RITIM_KEYSTORE_PASSWORD: ${{ secrets.RITIM_KEYSTORE_PASSWORD }}
+          RITIM_KEY_ALIAS: ritim
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
