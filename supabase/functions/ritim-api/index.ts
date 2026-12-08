@@ -10,7 +10,7 @@
 //   ANTHROPIC_API_KEY            Claude anahtarı (console.anthropic.com)
 //   GOOGLE_SERVICE_ACCOUNT_JSON  Play Console'a bağlı hizmet hesabının JSON anahtarı (tek satır)
 // İsteğe bağlı:
-//   CLAUDE_MODEL (claude-opus-5-5), LIMIT_FOTO (5), LIMIT_ONERI (5), LIMIT_FIYAT (1), LIMIT_AYLIK (150)
+//   CLAUDE_MODEL (claude-opus-5-5), LIMIT_FOTO (2), LIMIT_ONERI (5), LIMIT_FIYAT (1), LIMIT_AYLIK (150)
 //   ANDROID_PAKETLER (io.github.h4gi03.ritim,io.github.h4gi03.ritim.test), PREMIUM_URUNLER (ritim_premium)
 // SUPABASE_URL ve secret key'i Supabase kendisi verir.
 
@@ -24,7 +24,7 @@ const SB_KEY = (() => {
 })();
 const MODEL = env("CLAUDE_MODEL", "claude-opus-5-5");
 const LIM: Record<string, number> = {
-  foto: +env("LIMIT_FOTO", "5"),
+  foto: +env("LIMIT_FOTO", "2"),
   oneri: +env("LIMIT_ONERI", "5"),
   fiyat: +env("LIMIT_FIYAT", "1"),
 };

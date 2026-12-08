@@ -9,7 +9,7 @@ Kod hazır; Supabase'e ve Google Play'e erişim sende olduğu için dağıtımı
 |---|---|---|
 | Claude API anahtarının uygulamadan sökülmesi | Anahtar sadece sunucuda. Uygulama sunucuya sorar, sunucu Claude'a sorar. | `supabase/functions/ritim-api` |
 | Kırılmış APK ile bedava premium | Premium'u sunucu açar, önce satın alma kodunu Google'a sorar. Abonelik tek telefona bağlı; başka telefona taşıma 30 günde en çok 3 kez. | `googleDogrula`, `r_satin_alim_kaydet` |
-| Yüksek Claude faturası, kötüye kullanım | Telefon başına 3 saniyede 1 istek, günlük limit (fotoğraf 5, öneri 5, fiyat 1), 30 günde toplam 150, IP başına 10 dakikada 120 istek. | `r_ai_izin`, `ipSinir` |
+| Yüksek Claude faturası, kötüye kullanım | Telefon başına 3 saniyede 1 istek, günlük limit (fotoğraf 2, öneri 5, fiyat 1), 30 günde toplam 150, IP başına 10 dakikada 120 istek. | `r_ai_izin`, `ipSinir` |
 | Kart bilgisi | Ödemeyi Google Play alır, kart bilgisi uygulamaya hiç girmez. | `RitimPlugin.java` |
 | KVKK | Sağlık verisi telefonda kalır. İlk açılışta aydınlatma metni, "okudum, anladım" kutucuğu, sağlık verisi için ayrı açık rıza, yurt dışı aktarım için ayrı ve isteğe bağlı rıza. Rıza kaydı sunucuda (sürüm ve tarih). "Hesabımı ve tüm verilerimi sil" düğmesi. | `kvkk.html`, `privacy.html`, Profil sekmesi |
 | Uygunsuz takma ad | Küfür, hakaret, bağlantı ve "admin/ritim/destek" gibi adlar sunucuda engellenir, eski uygunsuz adlar sıralamadan gizlenir. | `nick_temiz` |
@@ -52,7 +52,7 @@ npx supabase functions deploy ritim-api --project-ref ktngffdgdwpvuagxvkqk --no-
 | `ANTHROPIC_API_KEY` | console.anthropic.com > API Keys'ten yeni bir anahtar | Şimdi |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | Google hizmet hesabının JSON dosyasının tamamı (aşağıda 5. adım) | Play Console açılınca |
 | `CLAUDE_MODEL` | İstersen başka model, ör. `claude-haiku-5-5` (varsayılan `claude-opus-5-5`) | İsteğe bağlı |
-| `LIMIT_FOTO`, `LIMIT_ONERI`, `LIMIT_FIYAT`, `LIMIT_AYLIK` | Günlük ve 30 günlük tavanlar (varsayılan 5, 5, 1, 150) | İsteğe bağlı |
+| `LIMIT_FOTO`, `LIMIT_ONERI`, `LIMIT_FIYAT`, `LIMIT_AYLIK` | Günlük ve 30 günlük tavanlar (varsayılan 2, 5, 1, 150) | İsteğe bağlı |
 
 Anthropic Console > **Limits** sayfasından aylık harcama tavanı koy. Bir şey ters giderse fatura bu tavanı aşamaz.
 

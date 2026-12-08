@@ -1961,7 +1961,7 @@ function renderPrem(){const el=$('premP');if(!el)return;const P=premGet(),on=pre
     <p class="note" style="margin-top:0">Bugün: ${PREM_KULLANIM.map(([t,a])=>`${a} ${k[t]||0}/${L[t]??'?'}`).join(' · ')}</p>
     ${app?'<div class="q"><button type="button" class="btn g" id="prMan">Aboneliği yönet</button></div>':''}`}
   else{h=`<p class="note" style="margin-top:0">Antrenman, kayıt, program ve rank her zaman ücretsiz. Premium ile yapay zekâ özellikleri açılır:</p>
-    <ul class="note" style="margin:6px 0 10px;padding-left:20px"><li>Fotoğraftan kalori (günde ${(P.limit&&P.limit.foto)||5} fotoğraf)</li><li>"Ne yesem?" ve "Dolapta ne var?" için Claude önerileri</li><li>Market fiyatlarını internetten güncelleme</li></ul>`;
+    <ul class="note" style="margin:6px 0 10px;padding-left:20px"><li>Fotoğraftan kalori (günde ${(P.limit&&P.limit.foto)||2} fotoğraf)</li><li>"Ne yesem?" ve "Dolapta ne var?" için Claude önerileri</li><li>Market fiyatlarını internetten güncelleme</li></ul>`;
     if(app){if(!offers){h+='<p class="note">Fiyatlar yükleniyor…</p>';premTeklif()}
       else if(offers.length)h+=`<div class="q">${offers.map((o,i)=>{const f=o.fazlar[o.fazlar.length-1]||{},ilk=o.fazlar.length>1?o.fazlar[0]:null;return `<button type="button" class="btn ${o.plan==='yillik'?'k':'g'}" data-pr="${i}" ${premBusy?'disabled':''}>${esc(planAd(o.plan))} · ${esc(f.fiyat||'')}${ilk&&ilk.mikro===0?' (ücretsiz deneme)':''}</button>`}).join('')}</div>`;
       else h+=`<p class="note">${esc(offErr)}</p>`;
