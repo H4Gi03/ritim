@@ -29,3 +29,6 @@ create policy "kendi yedeğim" on backups for all
 
 ## Play Store imzası
 GitHub Secrets: `RITIM_KEYSTORE_BASE64` (yükleme anahtarının base64 hali) ve `RITIM_KEYSTORE_PASSWORD`.
+
+## Hareket videoları
+`hareket/` klasöründeki kısa döngü videoları [free-exercise-db](https://github.com/yuhonas/free-exercise-db) görsellerinden üretildi (Unlicense, kamu malı).

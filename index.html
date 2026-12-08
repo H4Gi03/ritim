@@ -85,6 +85,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .yn.on.n{background:var(--line);border-color:transparent}
 .mp-tips{margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:14px}.mp-tips li{margin:3px 0}
 .mpm{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;background:var(--card2)}
+.mpph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--su) 12%,var(--card2))}
+.mpadj{margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--pr) 18%,var(--card2));color:var(--ink)}.mpadj.ok{background:color-mix(in srgb,var(--ok) 15%,var(--card2))}
+.mpm li.skip{text-decoration:line-through;opacity:.55}
 .mpm.done{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
 .mpm h4{margin:0;font:700 17px/1.1 Archivo,sans-serif;font-stretch:85%;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .mpm h4 span{font:500 13px Inter,sans-serif;color:var(--mut)}
@@ -138,6 +141,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .dayhead small{opacity:.9}
 .dayhead .body path,.dayhead .body circle{stroke:#0002}
 .ex b{font-weight:600}
+.exv{grid-column:1/-1;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;background:#fff;display:block;margin-bottom:4px}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .set{font:inherit;font-weight:600;min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
 .set.on{background:var(--kc);border-color:var(--kc);color:#fff}
@@ -252,14 +256,16 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 
   <section class="view" id="v-ogunler">
     <div class="panel" id="mplan" style="margin-bottom:20px">
-      <div class="mhead" style="margin-top:0;flex-wrap:wrap"><h2 style="margin:0">Beslenme programım</h2><span>Göbek eritip kas göstermek için, 7 gün</span></div>
+      <div class="mhead" style="margin-top:0;flex-wrap:wrap"><h2 style="margin:0">Beslenme programım</h2><span>Ekonomik, tavuk-pilav ağırlıklı, 7 gün</span></div>
       <div class="chips" id="mpdays" style="flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none"></div>
+      <div class="note" id="mpinfo" style="margin:4px 0 0"></div>
       <div class="mptot" id="mptot"></div>
+      <div class="mpph"><label for="ph" class="btn s" style="margin:0;color:#fff;display:inline-flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Plan dışı bir şey yedim, fotoğrafını çek</label><span class="note" style="margin:0">Kalorisini hesaplar, kalan öğünlerini ona göre küçültür.</span></div>
       <div id="mpmeals"></div>
       <div class="q" style="margin-top:12px"><button type="button" class="btn k" id="mpAll">Bütün günü kaydıma ekle</button></div>
       <ul class="mp-tips">
-        <li>Hedefin hafif kalori açığı ve bol protein: yağ gider, kas kalır. Haftada yaklaşık 0,25 kg ver; bel ölçün düştükçe karın kasları görünür.</li>
-        <li>Antrenman günü ara öğünü 15:00 civarı ye, salondan sonra akşam yemeği. Dinlenme günü ekmeği veya pilavı yarıya indir.</li>
+        <li>Temeli tavuk-pilav ve yumurta, hepsi ucuz ve kolay bulunur. Hedefin hafif kalori açığı ve bol protein: yağ gider, kas kalır. Haftada yaklaşık 0,25 kg ver; bel ölçün düştükçe karın kasları görünür.</li>
+        <li>Antrenman günlerin Pazartesi, Salı, Perşembe, Cuma: ara öğünü 15:00 civarı ye, salondan sonra akşam yemeği. Çarşamba ve hafta sonu dinlenme: program zaten daha hafif.</li>
         <li>Şekerli içecek, hamur işi ve kızartma yok. Yağı ölçerek kullan (tatlı kaşığı). Haftada 1 öğün serbest olabilir.</li>
         <li>Karın kası için haftada 3 gün 10 dk karın çalış (plank, crunch, bacak kaldırma). Asıl işi kalori açığı ve koşu bandı yapar.</li>
       </ul>
@@ -531,8 +537,10 @@ const SPORTS=[['Ağırlık',5],['Koşu bandı',7],['Koşu',9.8],['Yürüyüş',3
 const INT=[['Hafif',.8],['Orta',1],['Yüksek',1.2]];
 const MTYPES=['Kahvaltı','Öğle','Akşam','Ara öğün'];
 // Kişisel beslenme programı: [ad, kcal, protein, karb, yağ]
-const MPI={"yum":["Haşlanmış yumurta",78,6.3,0.6,5.3],"ak":["Yumurta akı",17,3.6,0.2,0],"pey":["Beyaz peynir (30 g)",84,5.1,0.5,7],"lor":["Lor peyniri (100 g)",95,12,3,4],"ekm":["Tam buğday ekmek (1 dilim)",70,3,12,1],"yul":["Yulaf (60 g)",225,8,40,4],"sut":["Süt (200 ml)",92,6.4,9.4,3.2],"muz":["Muz (1 orta)",105,1.3,27,0.4],"cev":["Ceviz (15 g)",98,2.3,2,9.8],"zey":["Zeytin (5 adet)",45,0.3,1,4.5],"dom":["Domates, salatalık, yeşillik",30,1.5,6,0.3],"tav":["Izgara tavuk göğsü (180 g)",297,55,0,6.5],"bul":["Bulgur pilavı (1 porsiyon)",200,6,38,4],"pir":["Pirinç pilavı (1 porsiyon)",240,4,45,5],"yog":["Yoğurt (200 g)",120,7,9,6],"suz":["Süzme yoğurt (150 g)",130,14,6,5],"kef":["Kefir (250 ml)",130,8,11,6],"ayr":["Ayran (300 ml)",114,5.4,7.5,6],"ton":["Ton balığı (1 kutu, suda)",130,29,0,1],"som":["Fırın somon (150 g)",310,31,0,20],"lev":["Izgara levrek (200 g)",250,40,0,9],"hin":["Hindi füme (50 g)",55,10,1,1],"kof":["Izgara köfte (150 g)",300,30,4,18],"bif":["Izgara dana biftek (150 g)",280,40,0,13],"mer":["Mercimek çorbası (1 kase)",150,8,22,4],"noh":["Nohut yemeği (1 porsiyon)",270,14,40,6],"fas":["Kuru fasulye (1 porsiyon)",250,14,36,6],"pat":["Fırın patates (200 g)",190,4,40,2],"mak":["Tam buğday makarna (80 g kuru)",280,11,55,2],"seb":["Izgara sebze",90,3,12,4],"sal":["Mevsim salata (1 tatlı kaşığı zeytinyağı)",85,2,8,5],"elm":["Elma (1 orta)",95,0.5,25,0.3],"pro":["Protein tozu (1 ölçek, suyla)",120,24,3,1.5],"fez":["Fıstık ezmesi (1 yemek kaşığı)",95,4,3,8],"bad":["Badem (20 g)",116,4.2,4,10],"pat2":["Pirinç patlağı (2 adet)",70,1.5,15,0.5],"bal":["Bal (1 tatlı kaşığı)",30,0,8,0],"avo":["Avokado (yarım)",120,1.5,6,11],"hur":["Hurma (3 adet)",70,0.5,18,0],"tsot":["Sebzeli tavuk sote (200 g)",300,40,10,11],"taz":["Zeytinyağlı taze fasulye",130,3,12,8],"isp":["Kıymalı ıspanak",180,12,10,10],"yms":["Yeşil mercimek salatası",220,13,32,4],"cil":["Çilek / mevsim meyvesi (150 g)",50,1,12,0.3],"kin":["Kinoa (1 porsiyon)",180,6.5,32,3],"cac":["Cacık (1 kase)",90,5,7,4.5],"men":["Menemen (2 yumurta)",220,13,9,15]};
-const MPD=[["Pazartesi",[["Kahvaltı","yum*3 pey ekm*2 dom zey"],["Öğle","tav bul sal yog ekm"],["Ara öğün","muz suz bal bad"],["Akşam","som pat seb yog"]]],["Salı",[["Kahvaltı","yul sut pro muz cev"],["Öğle","ton yms ekm yog"],["Ara öğün","elm fez pat2 suz"],["Akşam","kof bul sal ayr ekm"]]],["Çarşamba",[["Kahvaltı","yum*2 ak*3 ekm*2 pey dom zey cev"],["Öğle","tsot pir cac"],["Ara öğün","kef hur bad muz"],["Akşam","mer lev sal pat ekm"]]],["Perşembe",[["Kahvaltı","suz yul cil cev bal sut"],["Öğle","tav kin sal ayr ekm"],["Ara öğün","muz pro fez"],["Akşam","noh bul yog hin sal"]]],["Cuma",[["Kahvaltı","men ekm*2 pey zey"],["Öğle","bif pat sal yog"],["Ara öğün","elm suz bad"],["Akşam","tav mak seb ayr sal"]]],["Cumartesi",[["Kahvaltı","yum*3 avo ekm*2 dom pey"],["Öğle","fas pir yog hin"],["Ara öğün","pro muz fez"],["Akşam","tsot taz sal bul yog"]]],["Pazar",[["Kahvaltı","lor yum*2 ekm*2 dom zey cev"],["Öğle","kof isp bul yog sal"],["Ara öğün","kef cil bad muz"],["Akşam","ton yms sal ekm"]]]];
+const MPI={"yum":["Haşlanmış yumurta",78,6.3,0.6,5.3],"dom":["Domates, salatalık, biber",35,1.5,7,0.3],"pey":["Beyaz peynir (30 g)",84,5.1,0.5,7],"zey":["Zeytin (5 adet)",45,0.3,1,4.5],"ekm":["Ekmek (1 dilim)",75,2.7,14,0.9],"tav":["Tavuk göğsü (180 g, ızgara/haşlama)",297,55,0,6.5],"pir":["Pirinç pilavı (1 porsiyon)",240,4,45,5],"bul":["Bulgur pilavı (1 porsiyon)",200,6,38,4],"yog":["Yoğurt (200 g)",120,7,9,6],"ayr":["Ayran (300 ml)",114,5.4,7.5,6],"cac":["Cacık (1 kase)",90,5,7,4.5],"sal":["Salata (1 tatlı kaşığı zeytinyağı)",85,2,8,5],"muz":["Muz (1 orta)",105,1.3,27,0.4],"elm":["Elma (1 orta)",95,0.5,25,0.3],"yul":["Yulaf (60 g)",225,8,40,4],"sut":["Süt (250 ml)",115,8,12,4],"fez":["Fıstık ezmesi (1 yemek kaşığı)",95,4,3,8],"men":["Menemen (3 yumurta)",300,19,9,21],"mer":["Mercimek çorbası (1 kase)",150,8,22,4],"fas":["Kuru fasulye (1 porsiyon)",250,14,36,6],"noh":["Nohut yemeği (1 porsiyon)",270,14,40,6],"mak":["Makarna (80 g kuru)",285,10,57,1.5],"tso":["Sebzeli tavuk sote (180 g tavuk)",360,56,10,10]};
+const MPD=[["Pazartesi",[["Kahvaltı","yum*3 dom ekm*2 pey zey"],["Öğle","tav pir yog sal"],["Ara öğün","muz ayr ekm*2"],["Akşam","tav bul sal yog ekm elm"]]],["Salı",[["Kahvaltı","yum*3 dom ekm*2 zey pey"],["Öğle","tav bul cac ekm sal"],["Ara öğün","yul sut muz"],["Akşam","fas pir ayr yog"]]],["Çarşamba",[["Kahvaltı","men ekm*2 dom pey"],["Öğle","tav pir sal ayr"],["Ara öğün","yog elm"],["Akşam","mer tav ekm bul"]]],["Perşembe",[["Kahvaltı","yum*3 dom ekm*2 pey zey"],["Öğle","tav pir yog sal"],["Ara öğün","muz ekm fez ayr"],["Akşam","noh bul yog yum*2 ekm"]]],["Cuma",[["Kahvaltı","yul sut muz yum*2"],["Öğle","tav bul ayr sal ekm"],["Ara öğün","yog elm ekm muz"],["Akşam","tso mak sal"]]],["Cumartesi",[["Kahvaltı","yum*3 dom pey ekm*2"],["Öğle","tav pir cac ekm"],["Ara öğün","yog muz"],["Akşam","mer tav sal bul"]]],["Pazar",[["Kahvaltı","yum*3 dom zey ekm*2 pey"],["Öğle","tav pir ayr"],["Ara öğün","yog elm"],["Akşam","tav bul sal yog ekm"]]]];
+const MPFLEX=new Set(['ekm','pir','bul','mak','pat','muz','elm','yul','fez','zey','pey']);
+const TRAIN_WD={1:1,2:2,4:3,5:4};// Pzt Gün1, Sal Gün2, Per Gün3, Cum Gün4
 const MPDN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 const ME={sex:'e',age:23,height:176,act:1.55,goal:'ver',pace:0.25,target:68,filled:true,rv2:true};
 const DEFP={kcal:2600,prot:130,water:2600,sleep:8,height:175,target:null,sex:'e',age:25,act:1.55,goal:'koru',pace:0.5,neck:null,hip:null,manual:false,filled:false};
@@ -719,21 +727,26 @@ function renderGoals(){
 }
 function nextPlanDay(k){for(let i=1;i<30;i++){const d=S.days[add(k,-i)];if(d&&d.prog&&d.prog.ex&&d.prog.ex.some(e=>e&&e.done&&e.done.some(Boolean)))return d.prog.day%4+1}return 1}
 let planPick=null;
-const curDay=()=>planPick||(get(sel).prog&&get(sel).prog.day)||nextPlanDay(sel);
+const curDay=()=>planPick||(get(sel).prog&&get(sel).prog.day)||TRAIN_WD[pk(sel).getDay()]||nextPlanDay(sel);
 function lastKg(pd,i){const g=PDAYS[pd-1];for(let n=1;n<120;n++){const d=S.days[add(sel,-n)];if(d&&d.prog&&PDAYS[d.prog.day-1]===g&&d.prog.ex&&d.prog.ex[i]&&d.prog.ex[i].kg)return d.prog.ex[i].kg}return null}
 function renderPlan(){
   const pd=curDay(),nx=nextPlanDay(sel),d=get(sel),pr=d.prog&&d.prog.day===pd?d.prog:null,P=PLAN[PDAYS[pd-1]];
-  $('pdays').innerHTML=[1,2,3,4].map(n=>`<button type="button" class="chip ${n===pd?'on':''}" data-pd="${n}">Gün ${n}: ${PLAN[PDAYS[n-1]].n}${n===nx?'<small>sıradaki</small>':''}</button>`).join('');
+  $('pdays').innerHTML=[1,2,3,4].map(n=>`<button type="button" class="chip ${n===pd?'on':''}" data-pd="${n}">${['Pzt','Sal','Per','Cum'][n-1]} · ${PLAN[PDAYS[n-1]].n}${n===TRAIN_WD[pk(sel).getDay()]?'<small>bugün</small>':''}</button>`).join('')+(TRAIN_WD[pk(sel).getDay()]||planPick||(d.prog&&d.prog.day)?'':`<p class="note" style="width:100%;margin:6px 0 0">${DL[pk(sel).getDay()]} dinlenme günü. Antrenman günlerin Pazartesi, Salı, Perşembe, Cuma. Yine de çalışacaksan yukarıdan günü seç.</p>`);
   let tot=0,dn=0;
   {const gs=[...new Set(P.ex.map(x=>groupOf(x[0])))],c=GCOL[gs[0]];$('dayh').style.background=`linear-gradient(120deg,${c},${GCOL[gs[1]]||c})`;$('dayh').innerHTML=gs.map(g=>bodyArt(g,40)).join('')+`<div><b>Gün ${pd}: ${P.n}</b><small>${P.ex.length} hareket · ${P.ex.reduce((a,x)=>a+x[1].length,0)} set · sonunda 30 dk koşu bandı</small></div>`}
   $('pex').innerHTML=P.ex.map((x,i)=>{const e=pr&&pr.ex&&pr.ex[i]||{},done=e.done||[],last=lastKg(pd,i),ls=lastSession(x[0],sel),sug=ls&&ls.done>=ls.total?ls.kg+incOf(x[0]):null;tot+=x[1].length;dn+=done.filter(Boolean).length;
     const same=x[1].every(r=>r===x[1][0]);
     const allDone=done.length>=x[1].length&&x[1].every((r,j)=>done[j]);
-    return `<li class="ex ${allDone?'done':''}">${bodyArt(groupOf(x[0]),36)}<div><b>${esc(x[0])}</b><div class="m">${x[1].length} set × ${same?x[1][0]:x[1].join('-')} tekrar${last?' · geçen '+fmt(last,1)+' kg':''}${sug?` · <span class="sug">${fmt(sug,1)} kg dene</span>`:''}</div><div class="sets">${x[1].map((r,j)=>`<button type="button" class="set ${done[j]?'on':''}" data-ex="${i}" data-set="${j}" aria-label="Set ${j+1}">${r}</button>`).join('')}</div></div><div><label for="kg${i}" style="font-size:13px">kg</label><input id="kg${i}" type="number" min="0" step="0.5" inputmode="decimal" data-kg="${i}" value="${e.kg??''}" placeholder="${sug??last??''}"></div></li>`}).join('');
+    const vid=EXVID[x[0]];
+    return `<li class="ex ${allDone?'done':''}">${vid?`<video class="exv" muted loop playsinline preload="none" aria-label="${esc(x[0])} hareketi"><source src="hareket/${vid}.webm" type="video/webm"><source src="hareket/${vid}.mp4" type="video/mp4"></video>`:''}${bodyArt(groupOf(x[0]),36)}<div><b>${esc(x[0])}</b><div class="m">${x[1].length} set × ${same?x[1][0]:x[1].join('-')} tekrar${last?' · geçen '+fmt(last,1)+' kg':''}${sug?` · <span class="sug">${fmt(sug,1)} kg dene</span>`:''}</div><div class="sets">${x[1].map((r,j)=>`<button type="button" class="set ${done[j]?'on':''}" data-ex="${i}" data-set="${j}" aria-label="Set ${j+1}">${r}</button>`).join('')}</div></div><div><label for="kg${i}" style="font-size:13px">kg</label><input id="kg${i}" type="number" min="0" step="0.5" inputmode="decimal" data-kg="${i}" value="${e.kg??''}" placeholder="${sug??last??''}"></div></li>`}).join('');
+  watchVids();
   $('pcar').classList.toggle('on',!!(pr&&pr.cardio));
   $('pprog').textContent=dn+' / '+tot+' set'+(pr&&pr.cardio?' · koşu bandı tamam':'');
   const saved=d.workouts.some(w=>w.src==='plan');$('psave').textContent=saved?'Kaydı güncelle':'Antrenmanı kaydet';
 }
+const EXVID={'Incline Bench Press':'Barbell_Incline_Bench_Press_-_Medium_Grip','Pec Fly':'Butterfly','Decline Db Press':'Decline_Dumbbell_Bench_Press','Hammer Chest Press':'Leverage_Chest_Press','Pullover':'Bent-Arm_Dumbbell_Pullover','Pushdown':'Triceps_Pushdown','Z Barbell French Triceps Extension':'EZ-Bar_Skullcrusher','French Db Press (iki kol, tek dambıl)':'Seated_Triceps_Press','Shoulder Press Machine':'Machine_Shoulder_Military_Press','Seated Db Press':'Seated_Dumbbell_Press','Db Lateral Raise':'Side_Lateral_Raise','Barbell Upright Row':'Upright_Barbell_Row','Incline Db Curl':'Incline_Dumbbell_Curl','Barbell Curl':'Barbell_Curl','Hammer Curl One Arm':'Alternate_Hammer_Curl','Lat Pull Front Raises':'Wide-Grip_Lat_Pulldown','Seated Row Machine':'Seated_Cable_Rows','One Arm Dumbbell Row':'One-Arm_Dumbbell_Row','T-Bar Row':'T-Bar_Row_with_Handle','Back Hyperextension':'Hyperextensions_Back_Extensions','Leg Curl':'Lying_Leg_Curls','Leg Press':'Leg_Press','Leg Extension':'Leg_Extensions','Serbest Squat':'Barbell_Squat'};
+const vio='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.3}):null;
+function watchVids(){document.querySelectorAll('video.exv').forEach(v=>{if(v.dataset.w)return;v.dataset.w=1;if(vio)vio.observe(v);else{v.preload='auto';v.autoplay=true}v.onclick=()=>v.paused?v.play():v.pause()})}
 function ensureProg(d){const pd=curDay();if(!d.prog||d.prog.day!==pd)d.prog={day:pd,ex:[],cardio:false};return d.prog}
 function renderMeas(){
   const d=get(sel),m=d.meas||{};
@@ -864,6 +877,7 @@ $('pclose').onclick=()=>{$('pres').hidden=true;pfound=[]};
 $('padd').onclick=()=>{const sel_=pfound.filter(x=>x.on);if(!sel_.length)return;const t=$('mt').value;
   mut(sel,d=>sel_.forEach(x=>d.meals.push({id:uid(),t,name:String(x.name).slice(0,60),kcal:x.kcal,p:x.p,c:x.c,f:x.f,at:Date.now()})));
   toast(sel_.length+' yiyecek eklendi',null);$('pres').hidden=true;pfound=[]};
+$('ph').addEventListener('change',()=>setTimeout(()=>{const r=$('photo');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},50));
 $('ph').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!getKey()){location.hash='#profil';setTimeout(()=>{$('akey').focus();$('akeyM').textContent='Fotoğraf özelliği için önce API anahtarını gir.'},100);return}
   pctl&&pctl.abort();pctl=new AbortController();pfound=[];pRender();
@@ -906,7 +920,7 @@ function lastSession(name,before){let r=null;for(const s of sessions())if(s.name
 
 // --- antrenman/dinlenme günü kalorisi
 const trained=d=>!!(d&&(d.workouts.some(w=>w.type!=='Yürüyüş')||(d.prog&&d.prog.ex&&d.prog.ex.some(e=>e&&e.done&&e.done.some(Boolean)))));
-function dayType(k){const d=get(k);if(trained(d))return 'train';if(k===TODAY())return 'open';return 'rest'}
+function dayType(k){const d=get(k);if(trained(d))return 'train';if(k>=TODAY()&&TRAIN_WD[pk(k).getDay()])return 'train';return 'rest'}
 function GD(k){const g=G();if(S.profile.manual)return {...g,dtype:''};const t=dayType(k),adj=t==='rest'?-200:t==='train'?150:0;return {...g,kcal:g.kcal+adj,dtype:t==='rest'?'Dinlenme günü':t==='train'?'Antrenman günü':'Antrenman yaparsan +150 kcal'}}
 
 // --- dinlenme sayacı
@@ -1065,7 +1079,7 @@ const isApp=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.C
 let _ln=null;const LN=()=>{if(!isApp())return null;if(!_ln){const C=window.Capacitor;_ln=(C.Plugins&&C.Plugins.LocalNotifications)||(C.registerPlugin&&C.registerPlugin('LocalNotifications'))||null}return _ln};
 async function notifyAt(ts,title,body,id){const ln=LN();if(!ln)return;try{await ln.schedule({notifications:[{id,title,body,schedule:{at:new Date(ts),allowWhileIdle:true}}]})}catch(e){}}
 async function cancelNotify(ids){const ln=LN();if(!ln)return;try{await ln.cancel({notifications:ids.map(id=>({id}))})}catch(e){}}
-const REMS=[['train','Antrenman',[['16:00','Antrenman zamanı','Bugün sıradaki gün: programını aç.']]],['weight','Sabah kilo',[['08:30','Kilo ölçümü','Aç karnına tartıl ve kaydet.']]],['meal','Akşam öğün kontrolü',[['21:00','Günü tamamla','Öğünlerini ve proteinini kontrol et.']]]];
+const REMS=[['train','Antrenman',[['16:00','Antrenman zamanı','Bugün antrenman günü: programını aç.']]],['weight','Sabah kilo',[['08:30','Kilo ölçümü','Aç karnına tartıl ve kaydet.']]],['meal','Akşam öğün kontrolü',[['21:00','Günü tamamla','Öğünlerini ve proteinini kontrol et.']]]];
 function remCfg(){return S.profile.rem||{train:{on:true,t:'16:00'},weight:{on:true,t:'08:30'},meal:{on:false,t:'21:00'}}}
 function renderRem(){const c=remCfg(),app=!!LN();
   $('remNote').textContent=app?'Bildirimler telefonun saatine göre her gün gönderilir.':'Bildirimler Android uygulamasında çalışır. Tarayıcıda ayarları şimdiden kaydedebilirsin.';
@@ -1074,7 +1088,7 @@ async function applyRem(){const ln=LN();if(!ln)return 'Ayarlar kaydedildi.';
   try{const perm=await ln.requestPermissions();if(perm.display!=='granted')return 'Bildirim izni verilmedi. Telefon ayarlarından Ritim için bildirimleri aç.';
     const ids=[];for(let i=1;i<=20;i++)ids.push(i);await ln.cancel({notifications:ids.map(id=>({id}))});
     const c=remCfg(),list=[];let id=1;
-    for(const [k,,items] of REMS){if(!(c[k]&&c[k].on)){id+=items.length;continue}for(const it of items){const [h,m]=((c[k].t)||it[0]).split(':').map(Number);list.push({id:id++,title:it[1],body:it[2],schedule:{on:{hour:h,minute:m},allowWhileIdle:true}})}}
+    for(const [k,,items] of REMS){if(!(c[k]&&c[k].on)){id+=items.length;continue}for(const it of items){const [h,m]=((c[k].t)||it[0]).split(':').map(Number);if(k==='train'){for(const wd of [2,3,5,6])list.push({id:10+wd,title:it[1],body:it[2],schedule:{on:{weekday:wd,hour:h,minute:m},allowWhileIdle:true}});id++}else list.push({id:id++,title:it[1],body:it[2],schedule:{on:{hour:h,minute:m},allowWhileIdle:true}})}}
     if(list.length)await ln.schedule({notifications:list});return list.length+' hatırlatma kuruldu.'}catch(e){return 'Hatırlatmalar kurulamadı.'}}
 $('remSave').onclick=async()=>{const c={};REMS.forEach(([k])=>{const cb=document.querySelector(`[data-rk="${k}"]`),tm=document.querySelector(`[data-rt="${k}"]`);c[k]={on:cb.checked,t:tm?tm.value:null}});S.profile.rem=c;save('profile');$('remMsg').textContent=await applyRem()};
 
@@ -1105,20 +1119,32 @@ function renderExtra(){renderMPlan();renderTheme();renderFavs();renderStrength()
 
 // --- beslenme programı
 const mpItems=str=>str.split(' ').map(t=>{const [k,n]=t.split('*');const f=MPI[k];return {k,n:+n||1,name:f[0],kcal:f[1],p:f[2],c:f[3],f:f[4]}});
-const mpName=x=>x.n>1?x.name+' ×'+x.n:x.name;
+const mpName=x=>x.n===0?x.name+' (bugün atla)':x.n!==1?x.name+' ×'+fmt(x.n,2):x.name;
 const mpTot=its=>its.reduce((a,x)=>(a.kcal+=x.kcal*x.n,a.p+=x.p*x.n,a.c+=x.c*x.n,a.f+=x.f*x.n,a),{kcal:0,p:0,c:0,f:0});
 let mpPick=null;
+// Plan dışı yemek yediysen kalan öğünlerdeki ekmek/pilav/meyve gibi esnek kısımları küçültür.
+function mpAdjust(di){const meals=MPD[di][1],d=get(sel),g=GD(sel),eaten=sum(d.meals,'kcal'),extra=sum(d.meals.filter(m=>!m.pl),'kcal');
+  const left=meals.map((m,mi)=>!d.meals.some(x=>x.pl===di+':'+mi)),items=meals.map(([,str])=>mpItems(str));
+  const rest=items.reduce((a,its,mi)=>a+(left[mi]?mpTot(its).kcal:0),0),diff=(g.kcal-eaten)-rest;
+  let f=1,info=null;
+  if(diff<-60&&rest>0){const flex=items.reduce((a,its,mi)=>a+(left[mi]?its.filter(x=>MPFLEX.has(x.k)).reduce((b,x)=>b+x.kcal*x.n,0):0),0);
+    f=flex>0?Math.max(0,(flex+diff)/flex):1;
+    items.forEach((its,mi)=>{if(left[mi])its.forEach(x=>{if(MPFLEX.has(x.k))x.n=Math.round(x.n*f*2)/2})});
+    const over=flex+diff<0?-(flex+diff):0;
+    info={extra,cut:Math.round(-diff-over),over:Math.round(over)}}
+  return {items,left,info,extra}}
 const mpDay=()=>mpPick??((pk(sel).getDay()+6)%7);
-function renderMPlan(){const di=mpDay(),[dn,meals]=MPD[di],d=get(sel);
+function renderMPlan(){const di=mpDay(),[dn,meals]=MPD[di],d=get(sel),A=mpAdjust(di);
   $('mpdays').innerHTML=MPD.map((x,i)=>`<button type="button" class="chip ${i===di?'on':''}" data-mpd="${i}" style="flex:none">${x[0]}</button>`).join('');
-  const all=meals.flatMap(([,s])=>mpItems(s)),T=mpTot(all);
+  const all=A.items.flat(),T=mpTot(all),wd=(di+1)%7;
+  $('mpinfo').innerHTML=(TRAIN_WD[wd]?'<b>Antrenman günü</b> · salondan önce 15:00 ara öğün':'<b>Dinlenme günü</b> · daha az karbonhidrat')+(A.info?`<div class="mpadj">Plan dışı yediğin ${fmt(A.info.extra)} kcal yüzünden kalan öğünlerde ekmek, pilav ve meyveyi ${fmt(A.info.cut)} kcal azalttım.${A.info.over?` Yine de hedefi ${fmt(A.info.over)} kcal aşıyorsun; akşam 20-30 dk ekstra yürüyüş veya koşu bandı dengeler.`:' Böylece gün hedefinde kalırsın.'}</div>`:A.extra?`<div class="mpadj ok">Plan dışı ${fmt(A.extra)} kcal yedin, hâlâ hedefin içindesin.</div>`:'');
   $('mptot').innerHTML=[[fmt(T.kcal),'kcal'],[fmt(T.p)+' g','protein'],[fmt(T.c)+' g','karbonhidrat'],[fmt(T.f)+' g','yağ']].map(x=>`<div><b>${x[0]}</b><small>${x[1]}</small></div>`).join('');
-  $('mpmeals').innerHTML=meals.map(([t,str],mi)=>{const its=mpItems(str),tt=mpTot(its),tag=di+':'+mi,done=d.meals.some(m=>m.pl===tag);
-    return `<div class="mpm ${done?'done':''}"><h4>${t}<span>${fmt(tt.kcal)} kcal · ${fmt(tt.p)} g protein</span></h4>${t==='Ara öğün'?'<p class="note" style="margin:2px 0 0">Antrenman günü 15:00 civarı, salondan önce</p>':''}<ul>${its.map(x=>`<li>${esc(mpName(x))}<span>${fmt(x.kcal*x.n)} kcal</span></li>`).join('')}</ul><button type="button" class="btn ${done?'g':'k'}" data-mpm="${mi}" style="min-height:38px;padding:6px 14px">${done?'Eklendi ✓ (geri al)':'Bunu yedim, ekle'}</button></div>`}).join('');
+  $('mpmeals').innerHTML=meals.map(([t,str],mi)=>{const its=A.items[mi],tt=mpTot(its),tag=di+':'+mi,done=d.meals.some(m=>m.pl===tag);
+    return `<div class="mpm ${done?'done':''}"><h4>${t}<span>${fmt(tt.kcal)} kcal · ${fmt(tt.p)} g protein</span></h4>${t==='Ara öğün'?'<p class="note" style="margin:2px 0 0">Antrenman günü 15:00 civarı, salondan önce</p>':''}<ul>${its.map(x=>`<li class="${x.n===0?'skip':''}">${esc(mpName(x))}<span>${fmt(x.kcal*x.n)} kcal</span></li>`).join('')}</ul><button type="button" class="btn ${done?'g':'k'}" data-mpm="${mi}" style="min-height:38px;padding:6px 14px">${done?'Eklendi ✓ (geri al)':'Bunu yedim, ekle'}</button></div>`}).join('');
   $('mpAll').textContent=sel===TODAY()?'Bütün günü bugünün kaydına ekle':'Bütün günü bu günün kaydına ekle'}
-function mpAdd(mis){const di=mpDay(),meals=MPD[di][1];
-  mut(sel,d=>{for(const mi of mis){const tag=di+':'+mi;if(d.meals.some(m=>m.pl===tag))continue;const [t,str]=meals[mi];
-    for(const x of mpItems(str))d.meals.push({id:uid(),t,name:mpName(x).slice(0,60),kcal:Math.round(x.kcal*x.n),p:+(x.p*x.n).toFixed(1),c:+(x.c*x.n).toFixed(1),f:+(x.f*x.n).toFixed(1),pl:tag,at:Date.now()})}})}
+function mpAdd(mis){const di=mpDay(),meals=MPD[di][1],A=mpAdjust(di);
+  mut(sel,d=>{for(const mi of mis){const tag=di+':'+mi;if(d.meals.some(m=>m.pl===tag))continue;const [t]=meals[mi];
+    for(const x of A.items[mi])if(x.n>0)d.meals.push({id:uid(),t,name:mpName(x).slice(0,60),kcal:Math.round(x.kcal*x.n),p:+(x.p*x.n).toFixed(1),c:+(x.c*x.n).toFixed(1),f:+(x.f*x.n).toFixed(1),pl:tag,at:Date.now()})}})}
 $('mpdays').onclick=e=>{const b=e.target.closest('[data-mpd]');if(b){mpPick=+b.dataset.mpd;renderMPlan()}};
 $('mpmeals').onclick=e=>{const b=e.target.closest('[data-mpm]');if(!b)return;const mi=+b.dataset.mpm,tag=mpDay()+':'+mi;
   if(get(sel).meals.some(m=>m.pl===tag)){mut(sel,d=>{d.meals=d.meals.filter(m=>m.pl!==tag)});toast('Öğün kaydından çıkarıldı',null)}
