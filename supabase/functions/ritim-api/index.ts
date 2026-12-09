@@ -246,8 +246,14 @@ Deno.serve(async (req) => {
           const text = await claude(tur, b, ctl.signal);
           return json(req, { ok: true, text, kalan: iz.kalan });
         } catch (e) {
-          await rpc("r_ai_iade", { p_id: id, p_tur: tur }).catch(() => {});
           const m = String((e as Error)?.message || e);
+          // Hak yalnızca Claude'a hiç ulaşılmadıysa (bizim doğrulama hatamız ya da Anthropic'in ücret almadığı
+          // bağlantı/aşırı yük hatası) geri verilir. Reddetme ve zaman aşımı ücretlidir: hak yanar.
+          // Aksi halde reddedilecek istek tekrar tekrar gönderilip sınırsız ücretli çağrı yapılabiliyordu.
+          const st = (e as { status?: number })?.status;
+          const ucretsiz = m === "gorsel" || m === "prompt" || st === 529 || st === 503 || st === 429 ||
+            (e as Error)?.name === "APIConnectionError";
+          if (ucretsiz) await rpc("r_ai_iade", { p_id: id, p_tur: tur }).catch(() => {});
           console.error("claude", m);
           return json(req, { ok: false, sebep: m === "refused" ? "refused" : "ai" }, 502);
         } finally { clearTimeout(to); }

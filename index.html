@@ -580,6 +580,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 <div class="sheet" id="obm" role="dialog" aria-modal="true" aria-labelledby="obT"><div class="box" id="obBox"></div></div>
 <div class="sheet" id="cim" role="dialog" aria-modal="true"><div class="box" id="ciBox"></div></div>
 <div class="sheet" id="exm" role="dialog" aria-modal="true"><div class="box" id="exBox"></div></div>
+<div class="sheet" id="adm" role="dialog" aria-modal="true" aria-labelledby="adT"><div class="box" id="adBox"></div></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Geri al</button></div>
 
 <script src="kutuphane.js"></script>
@@ -658,6 +659,16 @@ const DEFP={kcal:2600,prot:130,water:2600,sleep:8,height:175,target:null,sex:'e'
 let S={profile:{...DEFP},days:{},sample:false},SV=0;
 let sel=TODAY(),mode='local',col=null,timers={},busy={},again={},lastDel=null,intens=1,first=true,dbLoaded=false;
 const blank=()=>({meals:[],workouts:[],water:0,weight:null,waist:null,sleep:null,sleepQ:null,note:''});
+const RNG={weight:[20,300],waist:[30,200],sleep:[0,16],steps:[0,100000]};
+const nOk=(v,f)=>{if(v==null||v==='')return null;v=+v;if(!isFinite(v))return null;const r=RNG[f];return r&&(v<r[0]||v>r[1])?null:v};
+function normDay(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const d={...blank(),...o};
+  d.meals=(Array.isArray(d.meals)?d.meals:[]).filter(m=>m&&typeof m==='object').map(m=>({...m,name:String(m.name??'').slice(0,60),kcal:Math.max(0,+m.kcal||0),p:Math.max(0,+m.p||0),c:Math.max(0,+m.c||0),f:Math.max(0,+m.f||0)}));
+  d.workouts=(Array.isArray(d.workouts)?d.workouts:[]).filter(w=>w&&typeof w==='object').map(w=>({...w,min:Math.max(0,Math.min(600,+w.min||0)),kcal:Math.max(0,+w.kcal||0)}));
+  for(const f of ['weight','waist','sleep','steps'])d[f]=nOk(d[f],f);
+  if(d.prog!=null&&(typeof d.prog!=='object'||!Array.isArray(d.prog.ex)))delete d.prog;
+  else if(d.prog)d.prog.ex=d.prog.ex.map(e=>e&&typeof e==='object'?{...e,done:Array.isArray(e.done)?e.done:[],tm:Array.isArray(e.tm)?e.tm:undefined,kg:nOk(e.kg,'x')}:null);
+  if(d.meas&&typeof d.meas!=='object')delete d.meas;d.note=String(d.note??'').slice(0,500);return d}
+function normDays(o){const r={};if(!o||typeof o!=='object')return r;for(const k in o)if(/^\d{4}-\d\d-\d\d$/.test(k)){const d=normDay(o[k]);if(d)r[k]=d}return r}
 const get=k=>S.days[k]||blank();
 
 /* ---------- örnek veri ---------- */
@@ -888,7 +899,9 @@ $('next').onclick=()=>{if(sel<TODAY()){sel=add(sel,1);planPick=null;render()}};
 $('week').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){sel=b.dataset.k;planPick=null;render()}};
 document.querySelectorAll('[data-su]').forEach(b=>b.onclick=()=>mut(sel,d=>{const v=b.dataset.su==='1';d.su3=d.su3===v?null:v}));
 const numOrNull=v=>v===''||isNaN(+v)?null:+v;
-['sleep','weight','waist'].forEach(id=>$(id).addEventListener('change',e=>mut(sel,d=>{d[id]=numOrNull(e.target.value);if(id==='waist')d.meas={...(d.meas||{}),bel:d.waist}})));
+const RNGM={weight:'Kilo 20 ile 300 kg arasında olmalı.',waist:'Bel 30 ile 200 cm arasında olmalı.',sleep:'Uyku 0 ile 16 saat arasında olmalı.',steps:'Adım 0 ile 100.000 arasında olmalı.'};
+['sleep','weight','waist'].forEach(id=>$(id).addEventListener('change',e=>{const raw=numOrNull(e.target.value),v=nOk(raw,id);if(raw!=null&&v==null){toast(RNGM[id],null);e.target.value=get(sel)[id]??'';return}
+  mut(sel,d=>{d[id]=v;if(id==='waist')d.meas={...(d.meas||{}),bel:d.waist}})}));
 let nt;$('note').addEventListener('input',e=>{clearTimeout(nt);nt=setTimeout(()=>mut(sel,d=>{d.note=e.target.value.slice(0,500)}),600)});
 $('sq').onclick=e=>{const b=e.target.closest('[data-q]');if(b)mut(sel,d=>{d.sleepQ=d.sleepQ===+b.dataset.q?null:+b.dataset.q})};
 // öğün
@@ -936,9 +949,10 @@ $('gform').addEventListener('submit',e=>e.preventDefault());
 $('dl').onclick=()=>{const b=new Blob([JSON.stringify({profile:S.profile,days:S.days})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ritim-yedek-'+TODAY()+'.json';document.body.append(a);a.click();a.remove();$('dmsg').textContent='Yedek indirildi.'};
 $('upf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('imp').value=await f.text();$('doImp').click()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({profile:S.profile,days:S.days}));$('dmsg').textContent='Kopyalandı. Bir nota yapıştırıp sakla.'}catch(e){$('imp').value=JSON.stringify({profile:S.profile,days:S.days});$('dmsg').textContent='Panoya erişilemedi; veriler yukarıdaki kutuda, oradan kopyala.'}};
-$('doImp').onclick=()=>{try{const v=JSON.parse($('imp').value);if(!v||typeof v.days!=='object')throw 0;
-  dropSample();for(const k in v.days){if(/^\d{4}-\d\d-\d\d$/.test(k)){S.days[k]={...blank(),...v.days[k]};save('d'+k)}}
-  if(v.profile)setProfile(v.profile);$('imp').value='';$('dmsg').textContent='İçe aktarıldı: '+Object.keys(v.days).length+' gün.';render()}catch(e){$('dmsg').textContent='Bu metin okunamadı. Ritim\'den kopyalanan JSON\'u yapıştır.'}};
+$('doImp').onclick=()=>{try{const v=JSON.parse($('imp').value);if(!v||typeof v.days!=='object'||Array.isArray(v.days))throw 0;
+  const nd=normDays(v.days);if(!Object.keys(nd).length)throw 0;// önce hepsini doğrula, sonra kaydet
+  dropSample();for(const k in nd){const old=S.days[k];S.days[k]=nd[k];if(k<TODAY()||!old)S.days[k].imp=1;save('d'+k)}
+  if(v.profile)setProfile(v.profile);$('imp').value='';$('dmsg').textContent='İçe aktarıldı: '+Object.keys(nd).length+' gün. Yedekten gelen günler rank puanına sayılmaz.';render()}catch(e){$('dmsg').textContent='Bu metin okunamadı. Ritim\'den kopyalanan JSON\'u yapıştır.'}};
 let wipeArm=false;$('wipe').onclick=()=>{if(!wipeArm){wipeArm=true;$('wipe').textContent='Emin misin? Tekrar dokun';setTimeout(()=>{wipeArm=false;$('wipe').textContent='Tüm verileri sil'},4000);return}
   wipeArm=false;$('wipe').textContent='Tüm verileri sil';const ks=Object.keys(S.days);S.days={};S.sample=false;ks.forEach(k=>save('d'+k));$('dmsg').textContent='Tüm günlük kayıtlar silindi.';render()};
 
@@ -955,7 +969,7 @@ $('pex').addEventListener('click',e=>{const nb=e.target.closest('[data-exi]');if
   const b=e.target.closest('[data-set]');if(!b)return;if(lpFired){lpFired=false;return}const i=+b.dataset.ex,j=+b.dataset.set;let pr=null;
   mut(sel,d=>{const p=ensureProg(d);const v=dayView(p.day,p);const x=p.ex[i]||(p.ex[i]={done:[],kg:null});x.done[j]=!x.done[j];if(x.done[j])(x.tm||(x.tm=[]))[j]=Date.now();for(let q=0;q<x.done.length;q++)x.done[q]=!!x.done[q];
     if(x.done[j]){if(!(v[i]&&v[i].ss))setTimeout(startRest,0);if(x.kg&&!x.pr&&v[i])pr=[v[i].n,x.kg,v[i].r[j]]}});
-  if(pr&&checkPR(...pr))mut(sel,d=>{d.prog.ex[i].pr=1})});
+  if(pr&&checkPR(...pr))mut(sel,d=>{d.prog.ex[i].pr=1});reklamKontrol()});
 $('pex').addEventListener('change',e=>{const i=e.target.dataset.kg;if(i==null)return;mut(sel,d=>{const p=ensureProg(d);const x=p.ex[i]||(p.ex[i]={done:[],kg:null});x.kg=numOrNull(e.target.value)})});
 $('pcar').onclick=()=>mut(sel,d=>{const p=ensureProg(d);p.cardio=!p.cardio});
 $('psave').onclick=()=>{const pd=curDay(),PLx=PL(),C=PLx.cardio,min=Math.max(10,+$('pdur').value||60),kg=lastWeight(sel)||73;
@@ -968,11 +982,29 @@ $('psave').onclick=()=>{const pd=curDay(),PLx=PL(),C=PLx.cardio,min=Math.max(10,
   toast('Antrenman kaydedildi',null)};
 $('minp').addEventListener('change',e=>{const f=e.target.dataset.ms;if(!f)return;const v=numOrNull(e.target.value);mut(sel,d=>{d.meas={...(d.meas||{}),[f]:v};if(f==='bel')d.waist=v})});
 
+/* ---------- ücretsiz sürüm reklamları: antrenman boyunca 3 kez (setlerin %25, %50 ve %75'inde). Premium'da yok. ---------- */
+// AdMob hesabı açılınca buraya geçiş reklamı birim kimliği yazılır (ca-app-pub-.../...). Boşken ya da reklam yüklenemezse
+// uygulama içi Premium tanıtımı gösterilir; bu yüzden interneti kapatmak reklamı atlatmaz.
+const ADMOB={interstitial:''};
+let adTick=null;
+function reklamKontrol(){if(premAktif()||sel!==TODAY())return;const d=get(sel),p=d.prog;if(!p||!p.ex)return;
+  const v=dayView(p.day,p),tot=v.reduce((s,x)=>s+x.r.length,0);if(tot<4)return;
+  const done=p.ex.reduce((s,x)=>s+(x&&x.done?x.done.filter(Boolean).length:0),0),rk=d.rk||[];
+  for(const [i,f] of [[0,.25],[1,.5],[2,.75]])if(done>=Math.ceil(tot*f)&&!rk.includes(i)){mut(sel,dd=>{dd.rk=[...(dd.rk||[]),i]});setTimeout(()=>reklamGoster(i),700);return}}
+async function reklamGoster(i){const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
+  if(A&&ADMOB.interstitial&&navigator.onLine){try{await A.prepareInterstitial({adId:ADMOB.interstitial});await A.showInterstitial();return}catch(e){}}
+  let left=5;const draw=()=>{$('adBox').innerHTML=`<p class="note" style="margin:0">Reklam ${i+1}/3 · ücretsiz sürüm</p><h2 id="adT" style="margin:6px 0 8px">Ritim Premium ile reklamsız çalış</h2>
+    <ul class="mp-tips"><li>Antrenman sırasında reklam yok</li><li>Plan dışı yemeğin fotoğrafını çek, kalorisini Claude hesaplasın</li><li>Haftalık besin ve alışveriş listesi, bütçene göre</li></ul>
+    <div class="nav2"><button type="button" class="btn g" id="adKapat" ${left>0?'disabled':''}>${left>0?'Devam et ('+left+')':'Devam et'}</button><button type="button" class="btn k" id="adPrem">Premium'u gör</button></div>`};
+  draw();$('adm').classList.add('on');clearInterval(adTick);adTick=setInterval(()=>{left--;if(left<=0)clearInterval(adTick);draw()},1000)}
+$('adBox').addEventListener('click',e=>{if(e.target.closest('#adKapat')&&!e.target.closest('#adKapat').disabled){$('adm').classList.remove('on')}
+  if(e.target.closest('#adPrem')){$('adm').classList.remove('on');aiYonlendir('Premium ile reklam yok, bütün özellikler açık.')}});
+
 /* ---------- fotoğraftan kalori ---------- */
 let pctl=null,pfound=[],SDK=null;
 const KEYK='ritim.key';
 const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return ''}};
-function keyUI(){const k=getKey();$('akeyM').textContent=k?'Anahtar kayıtlı ('+k.slice(0,10)+'…). Yapay zekâ özellikleri bu anahtarla çalışır.':'Anahtar yok.';$('akey').value=''}
+function keyUI(){const k=getKey();$('akeyM').textContent=k?'Anahtar kayıtlı ('+k.slice(0,10)+'…). Premium aboneliğin varken yapay zekâ özellikleri bu anahtarla çalışır.':'Anahtar yok.';$('akey').value=''}
 $('akeyS').onclick=()=>{const v=$('akey').value.trim();try{if(v)localStorage.setItem(KEYK,v);else localStorage.removeItem(KEYK)}catch(e){}keyUI();renderPrem()};
 keyUI();
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1280,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
@@ -1255,7 +1287,7 @@ async function clPush(){const c=await sb();if(!c||!sbUser)return;const {error}=a
   $('clMsg').textContent=error?'Yedeklenemedi: '+error.message:'Son yedek: '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
 async function clPull(peek){const c=await sb();if(!c||!sbUser)return false;const {data,error}=await c.from('backups').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle();
   if(error){$('clMsg').textContent='Okunamadı: '+error.message;return false}if(!data)return false;if(peek)return true;
-  S.profile={...DEFP,...data.data.profile};S.days=data.data.days||{};cache();render();renderRem();$('clMsg').textContent='Buluttaki yedek yüklendi ('+new Date(data.updated_at).toLocaleString('tr-TR')+').';return true}
+  S.profile={...DEFP,...data.data.profile};S.days=normDays(data.data.days);cache();render();renderRem();$('clMsg').textContent='Buluttaki yedek yüklendi ('+new Date(data.updated_at).toLocaleString('tr-TR')+').';return true}
 function clSchedule(){if(!sbUser)return;clearTimeout(clTimer);clTimer=setTimeout(clPush,8000)}
 $('clIn').onclick=()=>clAuth(false);$('clUp').onclick=()=>clAuth(true);$('clPush').onclick=clPush;
 let pullArm=false;$('clPull').onclick=()=>{if(!pullArm){pullArm=true;$('clPull').textContent='Telefondakinin yerine geçer, emin misin?';setTimeout(()=>{pullArm=false;$('clPull').textContent='Buluttan geri yükle'},4000);return}pullArm=false;$('clPull').textContent='Buluttan geri yükle';clPull(false)};
@@ -1520,6 +1552,7 @@ $('obBox').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.dataset.obf){obFinish(t.dataset.obf==='new');return}
   if(t.dataset.obn){const d=+t.dataset.obn;
     if(d>0&&obStep===0&&!(OB.age&&OB.height&&OB.wt)){m.textContent='Yaş, boy ve kilonu yaz.';return}
+    if(d>0&&obStep===0&&!(OB.age>=14&&OB.age<=90&&OB.height>=120&&OB.height<=230&&OB.wt>=30&&OB.wt<=250)){m.textContent='Yaş 14-90, boy 120-230 cm, kilo 30-250 kg arasında olmalı.';return}
     if(d>0&&obStep===4&&OB.wds.length<2){m.textContent='En az 2 gün seç.';return}
     obStep=Math.max(0,Math.min(OBN-1,obStep+d));drawOB()}});
 function obSummary(){const o=S.profile.ob;if(!o)return 'Henüz soruları cevaplamadın.';const g=GOALS.find(x=>x[0]===o.goal);
@@ -1613,7 +1646,7 @@ $('fastP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.fe){const h=(Date.now()-F.start)/36e5;cancelNotify([9100]);S.profile.fast={p:F.p};mut(TODAY(),d=>{d.fast={h:+h.toFixed(1),p:F.p,ok:h>=F.p}});toast(fmt(h,1)+' saat oruç kaydedildi',null)}});
 
 // --- adım
-$('steps').addEventListener('change',e=>mut(sel,d=>{d.steps=numOrNull(e.target.value);delete d.stepsA}));
+$('steps').addEventListener('change',e=>{const raw=numOrNull(e.target.value),v=nOk(raw,'steps');if(raw!=null&&v==null){toast(RNGM.steps,null);e.target.value=get(sel).steps??'';return}mut(sel,d=>{d.steps=v;delete d.stepsA})});
 // Android uygulamasında telefonun kendi adım sayacından otomatik okunur (RitimPlugin.java).
 let _rp=null;const RP=()=>{if(!isApp())return null;if(!_rp){const C=window.Capacitor;_rp=(C.Plugins&&C.Plugins.Ritim)||(C.registerPlugin&&C.registerPlugin('Ritim'))||null}return _rp};
 let stepSt=null;
@@ -1668,7 +1701,9 @@ const costOf=q=>Object.keys(q).reduce((a,k)=>a+q[k]*price(k),0);
 function budgetFit(B){const cur={...(S.profile.mpSub||{})};let c=costOf(planNeeds(cur))*30/7;for(const [k,v] of SUBS){if(c<=B)break;if(cur[k])continue;cur[k]=v;c=costOf(planNeeds(cur))*30/7}return cur}
 const qtyTxt=(k,v)=>{const u=ING[k][1];return u==='adet'?Math.ceil(v-1e-6)+' adet':u==='L'?fmt(Math.ceil(v*4)/4,2)+' L':v<1?fmt(Math.ceil(v*20)*50)+' g':fmt(Math.ceil(v*10)/10,1)+' kg'};
 let priceBusy=false,priceTried=false;
-function renderBudget(){const B=S.profile.budget||{},sub=S.profile.mpSub||{},wq=planNeeds(sub),wc=costOf(wq),mc=wc*30/7,P=S.profile.prices,pd=P&&P.d||PRICE0,old=Math.round((pk(TODAY())-pk(pd))/864e5);
+function renderBudget(){if(!premAktif()){const el=$('budP');if(el)el.innerHTML=`<div class="mhead" style="margin-top:0"><h3 style="margin:0">Haftalık besin ve alışveriş listesi</h3><span>Premium</span></div>
+  <p class="note">Beslenme programına göre haftalık alışveriş listen, bütçene uyduran öneriler ve market fiyatları Premium ile açılır. Premium'da reklam da yok.</p><button type="button" class="btn k" id="budPrem">Premium'u gör</button>`;return}
+  const B=S.profile.budget||{},sub=S.profile.mpSub||{},wq=planNeeds(sub),wc=costOf(wq),mc=wc*30/7,P=S.profile.prices,pd=P&&P.d||PRICE0,old=Math.round((pk(TODAY())-pk(pd))/864e5);
   const ws=weekStart(TODAY());if(!S.profile.shop||S.profile.shop.w!==ws)S.profile.shop={w:ws,got:{}};const got=S.profile.shop.got,d0=pk(ws),d1=pk(add(ws,6));
   const groups={};for(const k in wq)(groups[ING[k][3]]||(groups[ING[k][3]]=[])).push(k);
   const over=B.m?mc-B.m:null;
@@ -1686,6 +1721,7 @@ function renderBudget(){const B=S.profile.budget||{},sub=S.profile.mpSub||{},wq=
   $('budM').onchange=e=>setProfile({budget:{...B,m:numOrNull(e.target.value)}});$('budC').onchange=e=>setProfile({budget:{...B,city:e.target.value.trim().slice(0,40)}});
   const f=$('budFit');if(f)f.onclick=()=>{setProfile({mpSub:budgetFit(B.m)});toast('Program bütçene göre ayarlandı',null)};
   $('budUpd').onclick=()=>updatePrices(false);$('budCopy').onclick=async()=>{const t='Ritim alışveriş listesi ('+d0.getDate()+' '+MN[d0.getMonth()]+')\n'+Object.keys(groups).map(g=>g+':\n'+groups[g].map(k=>'- '+ING[k][0]+': '+qtyTxt(k,wq[k])).join('\n')).join('\n');try{await navigator.clipboard.writeText(t);toast('Liste kopyalandı',null)}catch(e){toast('Kopyalanamadı',null)}}}
+$('budP').addEventListener('click',e=>{if(e.target.closest('#budPrem'))aiYonlendir('Besin listesi Premium özelliğidir.')});
 $('budP').addEventListener('change',e=>{const s=e.target.dataset.sub,g=e.target.dataset.got;
   if(s){const v=SUBS.find(x=>x[0]===s)[1],m={...(S.profile.mpSub||{})};if(e.target.checked)m[s]=v;else delete m[s];setProfile({mpSub:m})}
   if(g){S.profile.shop.got[g]=e.target.checked;save('profile');renderBudget()}});
@@ -1778,15 +1814,18 @@ const XPR=[['Antrenman günü (en az 6 set ya da 20 dk kardiyo)',50],['Her set (
 // hileye karşı: setler gerçek zamanlı işaretlenmeli (40 sn ara), günlük tavan, gerçekçi rekor, otomatik adım
 const XP_DAY=150,XP_SETMAX=30,XP_V3='2026-12-09';
 function daySets(k,d){if(!d.prog||!d.prog.ex)return 0;const ts=[];let legacy=0;
-  for(const e of d.prog.ex){if(!e||!e.done)continue;e.done.forEach((v,j)=>{if(!v||(e.st&&e.st[j]==='i'))return;const t=e.tm&&e.tm[j];if(t)ts.push(t);else if(k<XP_V3)legacy++})}
+  for(const e of d.prog.ex){if(!e||!e.done)continue;e.done.forEach((v,j)=>{if(!v||(e.st&&e.st[j]==='i'))return;const t=e.tm&&e.tm[j];if(t){if(kOf(new Date(t))===k&&t<=Date.now()+6e4)ts.push(t)}else if(k<XP_V3)legacy++})}
   ts.sort((a,b)=>a-b);let n=0,last=-1e15;for(const t of ts)if(t-last>=40000){n++;last=t}
   return Math.min(XP_SETMAX,n+legacy)}
-function fairPRs(){const best={},out={};for(const s of sessions()){if(!s.kg)continue;const b=best[s.name];
+function fairPRs(){const best={},bestR={},out={};for(const s of sessions()){if(S.days[s.k]&&S.days[s.k].imp)continue;
+  if(!s.kg){if(s.done<2||!s.reps)continue;const r=Math.round(s.reps),b=bestR[s.name];// ağırlıksız: tekrar rekoru (en çok +3)
+    if(b!=null&&r>b){if(r<=b+3){out[s.k]=Math.min(3,(out[s.k]||0)+1);bestR[s.name]=r}}else if(b==null)bestR[s.name]=r;continue}
+  const b=best[s.name];
   if(b!=null&&s.kg>b){if(s.kg<=b*1.15+2.5){out[s.k]=Math.min(3,(out[s.k]||0)+1);best[s.name]=s.kg}}else if(b==null)best[s.name]=s.kg}return out}
 let _xp=null,_xpv=-1;
 function xpCalc(){if(_xpv===SV&&_xp)return _xp;const g=G(),sg=S.profile.stepGoal||8000,ws=weekStart(TODAY()),prs=fairPRs();
   let tot=0,wk=0,pr=0;const wks={};
-  for(const k of Object.keys(S.days)){if(k>TODAY())continue;const d=S.days[k];let x=0;const kc=sum(d.meals,'kcal'),ns=daySets(k,d);
+  for(const k of Object.keys(S.days)){if(k>TODAY())continue;const d=S.days[k];if(d.imp)continue;let x=0;const kc=sum(d.meals,'kcal'),ns=daySets(k,d);
     const real=ns>=6||d.workouts.some(w=>(+w.min||0)>=20);
     if(real){x+=50;const w=weekStart(k);wks[w]=(wks[w]||0)+1}
     x+=ns*2;
@@ -1795,7 +1834,7 @@ function xpCalc(){if(_xpv===SV&&_xp)return _xp;const g=G(),sg=S.profile.stepGoal
     x=Math.min(XP_DAY,x)+(prs[k]||0)*25;pr+=prs[k]||0;
     tot+=x;if(k>=ws)wk+=x}
   for(const w in wks)if(wks[w]>=3){tot+=40;if(w===ws)wk+=40}
-  const bd=badgeData().filter(b=>b[1]).length;tot+=bd*30;
+  let bd;const all=S.days;if(Object.values(all).some(d=>d.imp)){const keep={};for(const k in all)if(!all[k].imp)keep[k]=all[k];S.days=keep;SV++;try{bd=badgeData().filter(b=>b[1]).length}finally{S.days=all;SV++}}else bd=badgeData().filter(b=>b[1]).length;tot+=bd*30;// yedekten gelen günler rozet puanı da vermez
   _xp={tot,wk,pr,bd};_xpv=SV;return _xp}
 function rankOf(xp){let i=0;while(i<RANKS.length-1&&xp>=RANKS[i+1][0])i++;const lo=RANKS[i][0],hi=i<RANKS.length-1?RANKS[i+1][0]:null,pct=hi?(xp-lo)/(hi-lo):1;
   const div=i===0||!hi?'':[' III',' II',' I'][Math.min(2,Math.floor(pct*3))];return {i,name:RANKS[i][1]+div,base:RANKS[i][1],col:RANKS[i][2],pct,next:hi,lo}}
@@ -1805,7 +1844,7 @@ const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/
 const ub64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 const chk=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36).slice(-4)};
 function myCode(){const x=xpCalc(),body=b64u(JSON.stringify({n:(S.profile.nick||'Ritimci').slice(0,20),x:x.tot,w:x.wk,ws:weekStart(TODAY()),t:TODAY()}));return 'RTM1.'+body+'.'+chk(body)}
-function readCode(txt){const m=String(txt).match(/RTM1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)/);if(!m||chk(m[1])!==m[2])return null;try{const o=JSON.parse(ub64(m[1]));if(typeof o.n!=='string'||!(o.x>=0))return null;return {n:o.n.slice(0,20),x:Math.round(o.x),w:Math.round(o.w||0),ws:String(o.ws||''),t:String(o.t||'')}}catch(e){return null}}
+function readCode(txt){const m=String(txt).match(/RTM1\.([A-Za-z0-9_-]+)\.([a-z0-9]+)/);if(!m||chk(m[1])!==m[2])return null;try{const o=JSON.parse(ub64(m[1]));if(typeof o.n!=='string'||!(o.x>=0))return null;if(o.x>400+250*Math.max(0,(Date.now()-Date.parse('2026-11-01'))/864e5)||(o.w||0)>2000)return null;return {n:o.n.slice(0,20),x:Math.round(o.x),w:Math.round(o.w||0),ws:String(o.ws||''),t:String(o.t||'')}}catch(e){return null}}
 let rkMsg='';
 function renderRank(){const el=$('rankP');if(!el)return;const x=xpCalc(),r=rankOf(x.tot),P=S.profile,ws=weekStart(TODAY());
   if(P.rankSeen==null){P.rankSeen=r.i;save('profile')}else if(r.i>P.rankSeen){P.rankSeen=r.i;save('profile');setTimeout(()=>celebrate('🎖️ Yeni rank: '+r.base+'! Toplam '+fmt(x.tot)+' puan.'),400)}
@@ -1864,7 +1903,7 @@ async function lbFetch(force){if(!lbOn()||lbBusy||(!force&&Date.now()-lbAt<60000
 async function lbPush(force){const L=lbGet();if(!lbOn()||!L.on||!L.id)return;const x=xpCalc(),ws=weekStart(TODAY()),nick=(S.profile.nick||'').trim();if(nick.length<2)return;if(!nickTemiz(nick)){lbErr='Bu takma ad uygun değil (küfür, hakaret, bağlantı ya da yetkili adı içeremez). Başka bir ad seç.';return}
   const sig=[nick,x.tot,x.wk,ws].join('|');if(!force&&L.sig===sig)return;
   try{const res=await lbRpc('submit_score',{p_id:L.id,p_secret:L.sec,p_nick:nick,p_xp:x.tot,p_week_xp:x.wk,p_week:ws});
-    if(res==='ok'){L.sig=sig;lbSet(L);lbAt=0;lbFetch(true)}else if(res==='wait'){clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),25000)}else if(res==='jump'){lbErr='Puanın bir anda çok arttığı için sıralamada güncellenmedi. Günler geçtikçe yeniden eşitlenir.';renderRank()}else if(res==='auth'){lbErr='Bu telefonun sıralama kaydı doğrulanamadı.';renderRank()}else if(res==='nick_yasak'){lbErr='Bu takma ad uygun değil (küfür, hakaret, bağlantı ya da yetkili adı içeremez). Başka bir ad seç.';renderRank()}}
+    if(res==='ok'||res==='kirpildi'){L.sig=sig;lbSet(L);lbAt=0;if(res==='kirpildi')lbErr='Sıralamadaki puanın günde en çok 250 artar; kalan puanın günler içinde eşitlenir.';lbFetch(true)}else if(res==='limit'){lbErr='Bu internet bağlantısından bugün çok fazla yeni kayıt açıldı. Yarın tekrar dene.';renderRank()}else if(res==='wait'){clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),25000)}else if(res==='jump'){lbErr='Puanın bir anda çok arttığı için sıralamada güncellenmedi. Günler geçtikçe yeniden eşitlenir.';renderRank()}else if(res==='auth'){lbErr='Bu telefonun sıralama kaydı doğrulanamadı.';renderRank()}else if(res==='nick_yasak'){lbErr='Bu takma ad uygun değil (küfür, hakaret, bağlantı ya da yetkili adı içeremez). Başka bir ad seç.';renderRank()}}
   catch(e){}}
 function lbSchedule(){if(!lbOn()||!lbGet().on)return;clearTimeout(lbPushT);lbPushT=setTimeout(()=>lbPush(),3000)}
 function lbHTML(){if(!lbOn())return '';const L=lbGet(),nk=(S.profile.nick||'').trim(),nickOk=nk.length>=2&&nickTemiz(nk);
@@ -1931,7 +1970,7 @@ function openDoc(ad){$('dcm').classList.add('on');kvGoster(ad,'dcTxt')}
 const premGet=()=>{try{return JSON.parse(localStorage.getItem(PRK)||'null')||{}}catch(e){return {}}};
 const premSetL=o=>{try{localStorage.setItem(PRK,JSON.stringify(o))}catch(e){}};
 const premAktif=()=>{const p=premGet();return !!(p.aktif&&(!p.bitis||new Date(p.bitis).getTime()>Date.now()))};
-const aiOk=()=>!!getKey()||premAktif();
+const aiOk=()=>premAktif();
 let premBusy=false,premMsg='',offers=null,offErr='',PKG='',premAt=0;
 async function premYenile(force){if(!API()||!rizaTamam()||navigator.onLine===false)return;if(!force&&Date.now()-premAt<10*60e3)return;premAt=Date.now();
   const j=await api('durum');if(j.ok){premSetL({...premGet(),...(j.premium||{}),kullanim:j.kullanim||{},limit:j.limit||{},at:Date.now()})}else if(j.sebep==='auth'){rizaSet({...rizaGet(),sent:false});await rizaGonder()}
@@ -1977,7 +2016,7 @@ $('premP').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if
   if(e.target.closest('#prRiza')){rizaKaydet({yurtdisi:true});toast('Rızan kaydedildi',null)}});
 
 // --- yapay zekâya giden istekler: kendi anahtarın varsa doğrudan, yoksa premium sunucusu üzerinden
-function aiHazir(ne){if(getKey()){if(!rizaGet().yurtdisi){aiYonlendir(ne+' için yurt dışı aktarım rızası gerekiyor.');return false}return true}
+function aiHazir(ne){
   if(!premAktif()){aiYonlendir(ne+' Premium özelliğidir.');premYenile(true);return false}
   if(!rizaGet().yurtdisi){aiYonlendir(ne+' için yurt dışı aktarım rızası gerekiyor.');return false}return true}
 function aiYonlendir(msg){premMsg=msg;location.hash='#profil';setTimeout(()=>{renderPrem();const p=$('premP');p&&p.scrollIntoView({behavior:'smooth',block:'center'})},120)}
@@ -2018,9 +2057,9 @@ $('hesP').addEventListener('click',async e=>{const d=e.target.closest('[data-doc
 
 // --- takma ad filtresi (sunucudaki nick_temiz ile aynı mantık; asıl kontrol sunucuda)
 const NICK_YASAK=['amk','amq','aminako','amina','amcik','amck','orospu','orosbu','orspu','pic','pezevenk','gavat','yavsak','yarak','yarrak','sik','sikt','sikerim','siktir','sokuk','got','gotveren','ibne','ipne','kahpe','kaltak','surtuk','fahise','dalyarak','tasak','tassak','ananiz','anani','bacini','yavsag','serefsiz','haysiyetsiz','pust','kevase','gerizekal','salak','aptal','dangalak','fuck','shit','bitch','cunt','dick','pussy','nigger','nigga','fag','whore','slut','porn','sex','nazi','hitler','isis','pkk','teror'];
-function nickTemiz(p){let n=String(p||'').toLowerCase();const a='ıişsğgüuöoçcâaîiûu0o1i3e4a5s7t@a$s!i|i';for(let i=0;i<a.length;i+=2)n=n.split(a[i]).join(a[i+1]);
+function nickTemiz(p){if(!/^[A-Za-z0-9ÇĞİÖŞÜçğıöşüÂâÎîÛû ._-]+$/.test(String(p||'')))return false;let n=String(p||'').toLowerCase();const a='ıişsğgüuöoçcâaîiûu0o1i3e4a5s7t@a$s!i|i';for(let i=0;i<a.length;i+=2)n=n.split(a[i]).join(a[i+1]);
   n=n.replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
-  if(/(https?|www|com|net|org|tme|telegram|whatsap|instagram|onlyfans)/.test(n)||/^(admin|yonetici|moderator|destek|ritim|ritimtest|sistem|resmi|official)/.test(n))return false;
+  if(/(https?|www|com|net|org|tme|telegram|whatsap|instagram|onlyfans)/.test(n)||/^(admin|yonetici|yonetim|moderator|destek|ritim|ritimtest|sistem|resmi|official)/.test(n)||/(admin|moderator|destek|resmi|official)$/.test(n))return false;
   return !NICK_YASAK.some(k=>k.length<=3?(n===k||n.startsWith(k)):n.includes(k))}
 
 // --- açılış
@@ -2030,7 +2069,7 @@ function premBoot(){if(!rizaTamam())return;rizaGonder();premYenile(false);
 addEventListener('online',()=>{rizaGonder();premYenile(false)});
 
 const c0=readCache();
-if(c0){S.profile={...DEFP,...c0.profile};S.days=c0.days;
+if(c0){S.profile={...DEFP,...c0.profile};S.days=normDays(c0.days);
   if(!S.profile.rv2){Object.assign(S.profile,{goal:'ver',pace:0.25,target:S.profile.target||68,rv2:true});cache()}}
 else{Object.assign(S.profile,ME);S.days={'2026-12-05':{...blank(),weight:73,waist:87,meas:{sagKol:33,gogus:96,bel:87}}};cache()}
 const fromLink=setupFromHash();

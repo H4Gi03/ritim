@@ -30,6 +30,7 @@ Uygulamadaki `sb_publishable_...` anahtarı herkese açık olacak şekilde tasar
 1. Supabase > **SQL Editor** > **New query**.
 2. `supabase/premium.sql` dosyasının tamamını yapıştır, **Run** de. "Success" görmelisin.
    (Sıralama için daha önce `siralama.sql` çalıştırılmış olmalı.)
+3. Ardından `supabase/duzeltme-2026-12-09.sql` dosyasını da aynı şekilde çalıştır (sıralama puan kırpma, kayıt sınırı, takma ad ve abonelik taşıma düzeltmeleri).
 
 ## 3. Sunucu fonksiyonu (10 dakika)
 
