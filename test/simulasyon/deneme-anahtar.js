@@ -1,0 +1,17 @@
+const { chromium } = require('playwright'); const { Mock } = require('./mock'); const hook = require('./hook');
+(async () => { const b = await chromium.launch(); const m = new Mock({ fixed: true });
+  const ctx = await b.newContext({ viewport: { width: 400, height: 860 }, serviceWorkers: 'block' });
+  await ctx.route(/supabase\.co/, r => m.route(r)); await ctx.route(/fonts|esm\.sh/, r => r.abort()); await ctx.route(/anthropic/, r => r.fulfill({status:401,body:'{}'})); await hook.install(ctx);
+  const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.stack));
+  await p.goto('http://localhost:8765/'); await p.waitForTimeout(300);
+  await p.check('#kv1'); await p.check('#kv2'); await p.check('#kv3'); await p.click('#kvOk'); await p.waitForTimeout(300);
+  await p.fill('#obA', '25'); await p.fill('#obH', '178'); await p.fill('#obW', '75');
+  for (let i = 0; i < 6; i++) await p.evaluate(() => document.querySelector('[data-obn="1"]') && document.querySelector('[data-obn="1"]').click());
+  await p.evaluate(() => document.querySelector('[data-obf="new"]').click()); await p.waitForTimeout(800);
+  await p.evaluate(() => localStorage.setItem('ritim.key', 'sk-ant-sahte-anahtar-1234567890'));
+  await p.reload(); await p.waitForTimeout(1500);
+  await p.evaluate(() => { document.querySelectorAll('.sheet.on').forEach(x => x.classList.remove('on')); location.hash = '#ogunler' });
+  const jpg = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+  await p.setInputFiles('#ph', { name: 'y.jpg', mimeType: 'image/jpeg', buffer: jpg }); await p.waitForTimeout(4000);
+  console.log(await p.evaluate(() => [location.hash, document.getElementById('pstat').textContent, localStorage.getItem('ritim.prem')]));
+  await b.close() })();

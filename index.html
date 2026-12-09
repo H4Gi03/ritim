@@ -1022,7 +1022,7 @@ keyUI();
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1280,sc=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
 function parseJSON(t){try{return JSON.parse(t)}catch(e){}const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)try{return JSON.parse(m[1])}catch(e){}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('json')}
 async function askClaude(hint,b64,signal){
-  if(!getKey())return aiProxy('foto',{b64,hint},signal);
+  if(!getKey()||!premAktif())return aiProxy('foto',{b64,hint},signal);
   const prompt=PROMPT(hint);
   if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;
   const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
@@ -1141,7 +1141,7 @@ $('bcUse').onclick=()=>{if(!bcPer)return;const g=+$('bcG').value||100,m=g/100;ch
 
 // --- Claude metin çağrısı ve öğün önerisi
 async function askClaudeText(prompt){
-  if(!getKey())return aiProxy('oneri',{prompt});
+  if(!getKey()||!premAktif())return aiProxy('oneri',{prompt});
   if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;
   const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
   const r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',messages:[{role:'user',content:prompt}]});
@@ -1747,7 +1747,7 @@ $('budP').addEventListener('click',e=>{if(e.target.closest('#budPrem'))aiYonlend
 $('budP').addEventListener('change',e=>{const s=e.target.dataset.sub,g=e.target.dataset.got;
   if(s){const v=SUBS.find(x=>x[0]===s)[1],m={...(S.profile.mpSub||{})};if(e.target.checked)m[s]=v;else delete m[s];setProfile({mpSub:m})}
   if(g){S.profile.shop.got[g]=e.target.checked;save('profile');renderBudget()}});
-async function askClaudeWeb(prompt){if(!getKey())return aiProxy('fiyat',{prompt});if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
+async function askClaudeWeb(prompt){if(!getKey()||!premAktif())return aiProxy('fiyat',{prompt});if(!SDK)SDK=(await import('https://esm.sh/@anthropic-ai/sdk@1.18.0')).default;const client=new SDK({apiKey:getKey(),dangerouslyAllowBrowser:true});
   const msgs=[{role:'user',content:prompt}];let r;
   for(let i=0;i<4;i++){r=await client.beta.messages.create({model:'claude-opus-5-5',max_tokens:8000,output_config:{effort:'low'},betas:['server-side-fallback-2026-07-01'],fallbacks:'default',tools:[{type:'web_search_20260318',name:'web_search',max_uses:6}],messages:msgs});
     if(r.stop_reason==='pause_turn'){msgs.push({role:'assistant',content:r.content});continue}break}
@@ -1763,8 +1763,10 @@ Yalnızca şu biçimde JSON döndür, fiyatlar TL cinsinden sayı:
 {"prices":{"tavuk":260,"yumurta":5.5},"note":"kısa açıklama ve kaynaklar"}`);
     const p={...((S.profile.prices||{}).p||{})};let n=0;
     for(const k in ING){const v=+(r&&r.prices&&r.prices[k]);if(v>0&&v>=price(k)*.33&&v<=price(k)*3){p[k]=+v.toFixed(2);n++}}
-    if(!n)throw new Error('json');S.profile.prices={d:TODAY(),src:'internet',p,note:String(r.note||'').slice(0,300)};save('profile');priceBusy=false;renderBudget();$('budMsg').textContent=n+' ürünün fiyatı güncellendi. '+(r.note?String(r.note).slice(0,200):'')}
-  catch(err){priceBusy=false;renderBudget();$('budMsg').textContent=err&&err.status===401?'API anahtarı geçersiz.':err&&err.status===400&&/credit|balance/i.test(err.message||'')?'API hesabında bakiye yok.':'Fiyatlar güncellenemedi, sonra tekrar dene.'}}
+    if(!n)throw new Error('json');S.profile.prices={d:TODAY(),src:'internet',p,note:String(r.note||'').slice(0,300)};save('profile');priceBusy=false;renderBudget();budMsg(n+' ürünün fiyatı güncellendi. '+(r.note?String(r.note).slice(0,200):''))}
+  catch(err){priceBusy=false;renderBudget();budMsg(err&&err.status===401?'API anahtarı geçersiz.':err&&err.status===400&&/credit|balance/i.test(err.message||'')?'API hesabında bakiye yok.':'Fiyatlar güncellenemedi, sonra tekrar dene.')}}
+// premium kapanınca liste paneli kilit ekranına döner ve mesaj alanı olmayabilir
+function budMsg(t){const e=$('budMsg');if(e)e.textContent=t}
 function maybePrices(){const P=S.profile.prices,pd=P&&P.d||PRICE0;if(!priceTried&&aiOk()&&rizaGet().yurtdisi&&(pk(TODAY())-pk(pd))/864e5>30)updatePrices(true)}
 
 // --- dolapta ne var? (internetsiz tarif önerisi)

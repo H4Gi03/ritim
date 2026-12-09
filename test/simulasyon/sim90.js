@@ -93,6 +93,7 @@ function run(surum) {
         }
       }
     }
+    kalan = { sporcu: 0, yeni: 0, ev: 0 }; prem = 0; for (const u of users) if (u.out < 0) { kalan[u.g]++; if (u.prem) prem++ }
     gunluk.push({ t, kalan, akt, prem });
   }
   function odeme(P, u, t) { const f = P.plan === 'yillik' ? FIYAT[surum].yil : FIYAT[surum].ay[Math.min(2, P.donem)]; const m = Math.floor(t / 30); ay[m].satis += f; ay[m].satisN++; if (P.plan === 'yillik') { for (let j = m; j < 3; j++) ay[j].yayil += f / 12 } else ay[m].yayil += f }

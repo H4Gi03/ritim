@@ -37,7 +37,7 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQ
   await p.clock.install({ time: base });
   const seen = new Set();
   const hata = (tur, msg) => { const k = tur + ':' + String(msg).slice(0, 160); if (seen.has(k)) return; seen.add(k); out.hata.push({ tur, msg: String(msg).slice(0, 300), adim: out.adim[out.adim.length - 1] }) };
-  p.on('pageerror', e => hata('js', e.message));
+  p.on('pageerror', e => hata('js', e.message + (process.env.STACK ? ' @@ ' + String(e.stack).slice(0, 400) : '')));
   p.on('console', c => { if (c.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::/.test(c.text())) hata('konsol', c.text()) });
   p.on('crash', () => hata('cokme', 'sayfa çöktü'));
   p.on('dialog', d => { hata('dialog', d.message()); d.dismiss().catch(() => {}) });
@@ -47,7 +47,7 @@ const JPG = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQ
       const v = document.querySelector('.view.on, .view:not([hidden])'), mod = [...document.querySelectorAll('.sheet.on .box')].map(x => x.innerText).join('\n');
       const txt = (document.querySelector('header')?.innerText || '') + '\n' + (v ? v.innerText : '') + '\n' + mod;
       const bad = [];
-      for (const re of [/NaN/, /undefined/, /Infinity/, /\[object/, /null kg|null kcal/]) { const mm = txt.match(new RegExp('.{0,40}' + re.source + '.{0,40}')); if (mm) bad.push(mm[0].replace(/\s+/g, ' ')) }
+      for (const re of [/NaN/, /undefined/, /Infinity/, /\[object/, /null kg|null kcal/]) { const mm = txt.match(new RegExp('.{0,40}' + re.source + '.{0,40}')); if (mm) { let x = mm[0].replace(/\s+/g, ' '); if (x.trim() === 'undefined') { const el = [...document.querySelectorAll('body *')].find(e => e.children.length === 0 && e.textContent.trim() === 'undefined'); x += ' @@ ' + (el ? (el.parentElement || el).outerHTML.slice(0, 300) : '?') } bad.push(x) } }
       return { bad, xss: window.__xss || 0, ls: JSON.stringify(localStorage).length }
     }).catch(e => ({ bad: [], xss: 0, err: String(e) }));
     r.bad.forEach(x => hata('gorunum', x));
