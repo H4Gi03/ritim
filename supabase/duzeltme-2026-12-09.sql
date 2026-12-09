@@ -86,7 +86,7 @@ end $$;
 revoke all on function public.submit_score(uuid,text,text,integer,integer,date) from public;
 grant execute on function public.submit_score(uuid,text,text,integer,integer,date) to anon, authenticated;
 
--- 4) abonelik taşıma sınırı satın alma kaydına bağlı
+-- 4) abonelik paylaşımı yok: taşıma sınırı satın alma kaydına bağlı (90 günde 1, sadece telefon değişimi)
 alter table public.satin_alim add column if not exists tasima_sayisi int not null default 0;
 alter table public.satin_alim add column if not exists tasima_at timestamptz;
 
@@ -99,11 +99,9 @@ begin
   if not found then return 'auth'; end if;
   select * into s from public.satin_alim where token_hash = p_hash for update;
   if found and s.hesap_id is not null and s.hesap_id <> p_id and not p_obf_ok then
-    if s.tasima_at is not null and s.tasima_at > now() - interval '30 days' and s.tasima_sayisi >= 3 then return 'tasima_limit'; end if;
-    update public.satin_alim set
-      tasima_sayisi = case when tasima_at is null or tasima_at < now() - interval '30 days' then 1 else tasima_sayisi + 1 end,
-      tasima_at = case when tasima_at is null or tasima_at < now() - interval '30 days' then now() else tasima_at end
-    where token_hash = p_hash;
+    -- Abonelik paylaşılamaz: tek telefonda geçerli. Telefon değişimi için 90 günde 1 taşıma; taşınınca eski telefonun premium'u kapanır.
+    if s.tasima_at is not null and s.tasima_at > now() - interval '90 days' then return 'tasima_limit'; end if;
+    update public.satin_alim set tasima_sayisi = tasima_sayisi + 1, tasima_at = now() where token_hash = p_hash;
   end if;
   insert into public.satin_alim (token_hash, token, hesap_id, platform, paket, urun, plan, siparis, durum, bitis, test, son_kontrol)
   values (p_hash, p_token, p_id, p_platform, p_paket, p_urun, p_plan, p_siparis, p_durum, p_bitis, coalesce(p_test,false), now())
@@ -119,3 +117,51 @@ grant execute on function public.r_satin_alim_kaydet(uuid,text,text,text,text,te
 create or replace view public.siralama_acik as
   select left(id::text, 8) as kid, nick, xp, week_xp, week, updated_at from public.siralama where public.nick_temiz(nick);
 grant select on public.siralama_acik to anon, authenticated;
+
+-- 5) Premium olmayan her hesaba 1 ücretsiz deneme fotoğrafı. Toplu sahte hesapla maliyet şişmesin diye
+--    tüm hesaplar için günlük üst sınır (varsayılan 300 deneme ≈ 100 TL/gün en kötü durumda).
+alter table public.hesap add column if not exists deneme_foto boolean not null default false;
+
+create or replace function public.r_ai_izin(p_id uuid, p_secret text, p_tur text, p_gunluk int, p_aylik int)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare h public.hesap; g int; a int; bugun date := (now() at time zone 'Europe/Istanbul')::date; dn int;
+begin
+  select * into h from public.hesap where id = p_id for update;
+  if not found or h.secret_hash <> crypt(p_secret, h.secret_hash) then return jsonb_build_object('ok',false,'sebep','auth'); end if;
+  if not (public.r_premium(p_id)->>'aktif')::boolean then
+    if p_tur <> 'foto' or h.deneme_foto then return jsonb_build_object('ok',false,'sebep','premium'); end if;
+    if not h.yurtdisi_riza then return jsonb_build_object('ok',false,'sebep','riza'); end if;
+    select coalesce(sum(sayi),0) into dn from public.kullanim where gun = bugun and tur = 'deneme';
+    if dn >= 300 then return jsonb_build_object('ok',false,'sebep','premium'); end if;
+    update public.hesap set deneme_foto = true, son_istek = now() where id = p_id;
+    insert into public.kullanim (hesap_id, gun, tur, sayi) values (p_id, bugun, 'deneme', 1)
+      on conflict (hesap_id, gun, tur) do update set sayi = public.kullanim.sayi + 1;
+    return jsonb_build_object('ok',true,'kalan',0,'deneme',true);
+  end if;
+  if p_tur = 'foto' and not h.yurtdisi_riza then return jsonb_build_object('ok',false,'sebep','riza'); end if;
+  if h.son_istek is not null and h.son_istek > now() - interval '3 seconds' then return jsonb_build_object('ok',false,'sebep','hiz'); end if;
+  select coalesce(sum(sayi),0) into g from public.kullanim where hesap_id = p_id and gun = bugun and tur = p_tur;
+  if g >= p_gunluk then return jsonb_build_object('ok',false,'sebep','gunluk','limit',p_gunluk); end if;
+  select coalesce(sum(sayi),0) into a from public.kullanim where hesap_id = p_id and gun > bugun - 30 and tur <> 'deneme';
+  if a >= p_aylik then return jsonb_build_object('ok',false,'sebep','aylik','limit',p_aylik); end if;
+  insert into public.kullanim (hesap_id, gun, tur, sayi) values (p_id, bugun, p_tur, 1)
+    on conflict (hesap_id, gun, tur) do update set sayi = public.kullanim.sayi + 1;
+  update public.hesap set son_istek = now() where id = p_id;
+  delete from public.kullanim where hesap_id = p_id and gun < bugun - 90;
+  return jsonb_build_object('ok',true,'kalan', p_gunluk - g - 1);
+end $$;
+
+-- Claude'a hiç ulaşılamadıysa hak geri verilir; deneme fotoğrafı da geri açılır.
+create or replace function public.r_ai_iade(p_id uuid, p_tur text)
+returns void language plpgsql security definer set search_path = public as $$
+declare bugun date := (now() at time zone 'Europe/Istanbul')::date; n int;
+begin
+  if p_tur = 'foto' then
+    update public.kullanim set sayi = sayi - 1 where hesap_id = p_id and gun = bugun and tur = 'deneme' and sayi > 0;
+    get diagnostics n = row_count;
+    if n > 0 then update public.hesap set deneme_foto = false where id = p_id; return; end if;
+  end if;
+  update public.kullanim set sayi = greatest(sayi - 1, 0) where hesap_id = p_id and gun = bugun and tur = p_tur;
+end $$;
+revoke all on function public.r_ai_izin(uuid,text,text,int,int), public.r_ai_iade(uuid,text) from public, anon, authenticated;
+grant execute on function public.r_ai_izin(uuid,text,text,int,int), public.r_ai_iade(uuid,text) to service_role;

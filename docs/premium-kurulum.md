@@ -8,7 +8,7 @@ Kod hazır; Supabase'e ve Google Play'e erişim sende olduğu için dağıtımı
 | Risk | Çözüm | Nerede |
 |---|---|---|
 | Claude API anahtarının uygulamadan sökülmesi | Anahtar sadece sunucuda. Uygulama sunucuya sorar, sunucu Claude'a sorar. | `supabase/functions/ritim-api` |
-| Kırılmış APK ile bedava premium | Premium'u sunucu açar, önce satın alma kodunu Google'a sorar. Abonelik tek telefona bağlı; başka telefona taşıma 30 günde en çok 3 kez. | `googleDogrula`, `r_satin_alim_kaydet` |
+| Kırılmış APK ile bedava premium | Premium'u sunucu açar, önce satın alma kodunu Google'a sorar. Abonelik paylaşılamaz, tek telefonda geçerli. Telefon değişimi için 90 günde 1 taşıma; taşınınca eski telefonun premium'u kapanır. | `googleDogrula`, `r_satin_alim_kaydet` |
 | Yüksek Claude faturası, kötüye kullanım | Telefon başına 3 saniyede 1 istek, günlük limit (fotoğraf 2, öneri 5, fiyat 1), 30 günde toplam 150, IP başına 10 dakikada 120 istek. | `r_ai_izin`, `ipSinir` |
 | Kart bilgisi | Ödemeyi Google Play alır, kart bilgisi uygulamaya hiç girmez. | `RitimPlugin.java` |
 | KVKK | Sağlık verisi telefonda kalır. İlk açılışta aydınlatma metni, "okudum, anladım" kutucuğu, sağlık verisi için ayrı açık rıza, yurt dışı aktarım için ayrı ve isteğe bağlı rıza. Rıza kaydı sunucuda (sürüm ve tarih). "Hesabımı ve tüm verilerimi sil" düğmesi. | `kvkk.html`, `privacy.html`, Profil sekmesi |
@@ -30,7 +30,7 @@ Uygulamadaki `sb_publishable_...` anahtarı herkese açık olacak şekilde tasar
 1. Supabase > **SQL Editor** > **New query**.
 2. `supabase/premium.sql` dosyasının tamamını yapıştır, **Run** de. "Success" görmelisin.
    (Sıralama için daha önce `siralama.sql` çalıştırılmış olmalı.)
-3. Ardından `supabase/duzeltme-2026-12-09.sql` dosyasını da aynı şekilde çalıştır (sıralama puan kırpma, kayıt sınırı, takma ad ve abonelik taşıma düzeltmeleri).
+3. Ardından `supabase/duzeltme-2026-12-09.sql` dosyasını da aynı şekilde çalıştır (sıralama puan kırpma, kayıt sınırı, takma ad, abonelik paylaşımını kapatma ve premium olmayanlara 1 ücretsiz deneme fotoğrafı). Sonra `ritim-api` fonksiyonunu yeniden dağıt.
 
 ## 3. Sunucu fonksiyonu (10 dakika)
 
@@ -65,9 +65,11 @@ Anthropic Console > **Limits** sayfasından aylık harcama tavanı koy. Bir şey
 4. **Para kazanma > Ürünler > Abonelikler > Abonelik oluştur:**
    - Ürün kimliği: **`ritim_premium`** (tam olarak bu, sonradan değiştirilemez)
    - Ad: Ritim Premium
-   - **Temel plan 1:** kimlik **`aylik`**, otomatik yenilenen, faturalandırma dönemi 1 ay, fiyat 49 TL
-   - **Temel plan 2:** kimlik **`yillik`**, otomatik yenilenen, faturalandırma dönemi 1 yıl, fiyat 449 TL
-   - İstersen teklif: `yillik` planına "7 gün ücretsiz deneme" (uygulama bunu kendisi "ücretsiz deneme" diye gösterir)
+   - **Temel plan 1:** kimlik **`aylik`**, otomatik yenilenen, faturalandırma dönemi 1 ay, fiyat **99 TL**
+   - **Temel plan 2:** kimlik **`yillik`**, otomatik yenilenen, faturalandırma dönemi 1 yıl, fiyat **948 TL** (ayda 79 TL karşılığı)
+   - **Teklif 1** (`aylik` planında, kimlik `deneme-ilkay`, uygunluk: "Yeni müşteri"): 1. aşama **3 gün ücretsiz deneme**, 2. aşama **tek ödeme dönemi indirimli fiyat: 1 ay 59 TL**. Sonra 99 TL ile devam eder.
+   - **Teklif 2** (`yillik` planında, kimlik `deneme-3gun`, uygunluk: "Yeni müşteri"): **3 gün ücretsiz deneme**, sonra 948 TL/yıl.
+   - Uygulama her plan için kullanıcının hak kazandığı teklifi kendisi seçer ve "3 gün ücretsiz, ilk 1 ay 59 TL, sonra 99 TL/ay" diye yazar. Deneme Google hesabı başına bir kez verilir.
    - İki planı da **Etkinleştir**.
 5. **Hizmet hesabı (sunucunun Google'a sorabilmesi için):**
    - https://console.cloud.google.com adresinde bir proje aç, **Google Play Android Developer API**'yi etkinleştir.

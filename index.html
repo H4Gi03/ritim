@@ -979,7 +979,7 @@ $('psave').onclick=()=>{const pd=curDay(),PLx=PL(),C=PLx.cardio,min=Math.max(10,
     const wm=p.cardio&&C?Math.max(10,min-C.min):min;
     d.workouts.push({id:uid(),type:'Ağırlık',min:wm,kcal:Math.round(5*kg*wm/60),note:'Gün '+p.day+' '+((PLx.days[p.day-1]||{}).n||'')+': '+done+'/'+tot+' set'+(top?' · '+top:''),src:'plan',at:Date.now()});
     if(p.cardio&&C){const met=(SPORTS.find(s=>s[0]===C.type)||SPORTS[1])[1];d.workouts.push({id:uid(),type:C.type,min:C.min,kcal:Math.round(met*kg*C.min/60),note:'Program sonu',src:'plan',at:Date.now()})}});
-  toast('Antrenman kaydedildi',null)};
+  bitisEkrani()};
 $('minp').addEventListener('change',e=>{const f=e.target.dataset.ms;if(!f)return;const v=numOrNull(e.target.value);mut(sel,d=>{d.meas={...(d.meas||{}),[f]:v};if(f==='bel')d.waist=v})});
 
 /* ---------- ücretsiz sürüm reklamları: antrenman boyunca 3 kez (setlerin %25, %50 ve %75'inde). Premium'da yok. ---------- */
@@ -987,16 +987,28 @@ $('minp').addEventListener('change',e=>{const f=e.target.dataset.ms;if(!f)return
 // uygulama içi Premium tanıtımı gösterilir; bu yüzden interneti kapatmak reklamı atlatmaz.
 const ADMOB={interstitial:''};
 let adTick=null;
-function reklamKontrol(){if(premAktif()||sel!==TODAY())return;const d=get(sel),p=d.prog;if(!p||!p.ex)return;
+// Yeni kullanıcı ilk 30 gün reklam görmez: önce alışkanlık, sonra reklam.
+const ilkAyKalan=()=>{const b=S.profile.bas;if(!b)return 0;return Math.max(0,30-Math.round((pk(TODAY())-pk(b))/864e5))};
+function reklamKontrol(){if(premAktif()||sel!==TODAY()||ilkAyKalan()>0)return;const d=get(sel),p=d.prog;if(!p||!p.ex)return;
   const v=dayView(p.day,p),tot=v.reduce((s,x)=>s+x.r.length,0);if(tot<4)return;
   const done=p.ex.reduce((s,x)=>s+(x&&x.done?x.done.filter(Boolean).length:0),0),rk=d.rk||[];
   for(const [i,f] of [[0,.25],[1,.5],[2,.75]])if(done>=Math.ceil(tot*f)&&!rk.includes(i)){mut(sel,dd=>{dd.rk=[...(dd.rk||[]),i]});setTimeout(()=>reklamGoster(i),700);return}}
 async function reklamGoster(i){const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;
   if(A&&ADMOB.interstitial&&navigator.onLine){try{await A.prepareInterstitial({adId:ADMOB.interstitial});await A.showInterstitial();return}catch(e){}}
   let left=5;const draw=()=>{$('adBox').innerHTML=`<p class="note" style="margin:0">Reklam ${i+1}/3 · ücretsiz sürüm</p><h2 id="adT" style="margin:6px 0 8px">Ritim Premium ile reklamsız çalış</h2>
-    <ul class="mp-tips"><li>Antrenman sırasında reklam yok</li><li>Plan dışı yemeğin fotoğrafını çek, kalorisini Claude hesaplasın</li><li>Haftalık besin ve alışveriş listesi, bütçene göre</li></ul>
+    <ul class="mp-tips"><li>Antrenman sırasında reklam yok</li><li>Plan dışı yemeğin fotoğrafını çek, kalorisini Claude hesaplasın</li><li>Haftalık besin ve alışveriş listesi, bütçene göre</li></ul><p class="note" style="margin:0 0 8px"><b>3 gün ücretsiz dene</b>, ilk ay 59 TL, sonra ayda 99 TL. Yıllıkta ayda 79 TL.</p>
     <div class="nav2"><button type="button" class="btn g" id="adKapat" ${left>0?'disabled':''}>${left>0?'Devam et ('+left+')':'Devam et'}</button><button type="button" class="btn k" id="adPrem">Premium'u gör</button></div>`};
   draw();$('adm').classList.add('on');clearInterval(adTick);adTick=setInterval(()=>{left--;if(left<=0)clearInterval(adTick);draw()},1000)}
+function bitisEkrani(){const d=get(sel),p=d.prog;if(!p||!p.ex){toast('Antrenman kaydedildi',null);return}const v=dayView(p.day,p);
+  let set=0,ton=0;p.ex.forEach((x,i)=>{if(!x||!x.done)return;x.done.forEach((ok,j)=>{if(!ok)return;set++;if(x.kg&&v[i])ton+=x.kg*(v[i].r[j]||0)})});
+  const pr=p.ex.filter(x=>x&&x.pr).length,X=xpCalc(),r=rankOf(X.tot),ws=weekStart(TODAY());let wn=0;for(let i=0;i<7;i++)if(trained(get(add(ws,i))))wn++;
+  clearInterval(adTick);$('adBox').innerHTML=`<p class="note" style="margin:0">Antrenman kaydedildi</p><h2 style="margin:6px 0 10px">Eline sağlık! 💪</h2>
+    <div class="reclist" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><b>${set}</b>set</div>${ton>0?`<div><b>${fmt(Math.round(ton))}</b>kg toplam</div>`:`<div><b>${p.ex.filter(x=>x&&x.done&&x.done.some(Boolean)).length}</b>hareket</div>`}<div><b>${wn}</b>bu hafta antrenman</div><div><b>+${fmt(X.wk)}</b>bu hafta puan</div></div>
+    ${pr?`<p style="margin:10px 0 0"><b>${pr} yeni rekor!</b></p>`:''}
+    <p style="margin:10px 0 4px"><b style="color:${r.col}">${esc(r.name)}</b> · ${r.next?fmt(r.next-X.tot)+' puan sonra '+RANKS[r.i+1][1]:'en üst rank'}</p>
+    <div style="height:8px;border-radius:8px;background:var(--line);overflow:hidden"><div style="height:100%;width:${Math.round(r.pct*100)}%;background:${r.col}"></div></div>
+    <div class="nav2" style="margin-top:12px"><button type="button" class="btn k" id="adKapat">Tamam</button></div>`;
+  $('adm').classList.add('on')}
 $('adBox').addEventListener('click',e=>{if(e.target.closest('#adKapat')&&!e.target.closest('#adKapat').disabled){$('adm').classList.remove('on')}
   if(e.target.closest('#adPrem')){$('adm').classList.remove('on');aiYonlendir('Premium ile reklam yok, bütün özellikler açık.')}});
 
@@ -1263,11 +1275,13 @@ $('notifSt').addEventListener('click',async e=>{const b=e.target.closest('[data-
 async function notifBoot(){const ln=LN();if(!ln||!S.profile.ob)return;const st=await notifCheck();if(!st)return;
   if(st.d==='granted'||(st.d!=='denied'&&!S.profile.notifAsked)){if(st.d!=='granted'){S.profile.notifAsked=true;save('profile')}const m=await applyRem();if(st.d!=='granted'&&/kuruldu/.test(m))toast('Hatırlatmalar kuruldu',null)}
   renderNotif()}
+function haftaOzet(){try{const ws=weekStart(TODAY());let n=0,ss=0;for(let i=0;i<7;i++){const k=add(ws,i),d=get(k);if(trained(d))n++;ss+=daySets(k,d)}const X=xpCalc(),r=rankOf(X.tot);
+  return `Bu hafta ${n} antrenman, ${ss} set, +${X.wk} puan. ${r.next?RANKS[r.i+1][1]+' rankına '+(r.next-X.tot)+' puan kaldı.':''}`.trim()}catch(e){return ''}}
 async function applyRem(){const ln=LN();if(!ln)return 'Ayarlar kaydedildi.';
   try{const perm=await ln.requestPermissions();if(perm.display!=='granted')return 'Bildirim izni verilmedi. Telefon ayarlarından Ritim için bildirimleri aç.';
     const ids=[];for(let i=1;i<=20;i++)ids.push(i);await ln.cancel({notifications:ids.map(id=>({id}))});
     const c=remCfg(),list=[];let id=1;
-    for(const [k,,items] of REMS){if(!(c[k]&&c[k].on)){id+=items.length;continue}for(const it of items){const [h,m]=((c[k].t)||it[0]).split(':').map(Number);if(k==='week'){list.push({id:18,title:it[1],body:it[2],schedule:{on:{weekday:1,hour:h,minute:m},allowWhileIdle:true}});id++}else if(k==='train'){for(const wd of Object.keys(TRAIN_WD).map(w=>+w+1))list.push({id:10+wd,title:it[1],body:it[2],schedule:{on:{weekday:wd,hour:h,minute:m},allowWhileIdle:true}});id++}else list.push({id:id++,title:it[1],body:it[2],schedule:{on:{hour:h,minute:m},allowWhileIdle:true}})}}
+    for(const [k,,items] of REMS){if(!(c[k]&&c[k].on)){id+=items.length;continue}for(const it of items){const [h,m]=((c[k].t)||it[0]).split(':').map(Number);if(k==='week'){list.push({id:18,title:it[1],body:haftaOzet()||it[2],schedule:{on:{weekday:1,hour:h,minute:m},allowWhileIdle:true}});id++}else if(k==='train'){for(const wd of Object.keys(TRAIN_WD).map(w=>+w+1))list.push({id:10+wd,title:it[1],body:it[2],schedule:{on:{weekday:wd,hour:h,minute:m},allowWhileIdle:true}});id++}else list.push({id:id++,title:it[1],body:it[2],schedule:{on:{hour:h,minute:m},allowWhileIdle:true}})}}
     if(list.length)await ln.schedule({notifications:list});return list.length+' hatırlatma kuruldu.'}catch(e){return 'Hatırlatmalar kurulamadı.'}}
 $('remSave').onclick=async()=>{const c={};REMS.forEach(([k])=>{const cb=document.querySelector(`[data-rk="${k}"]`),tm=document.querySelector(`[data-rt="${k}"]`);c[k]={on:cb.checked,t:tm?tm.value:null}});S.profile.rem=c;save('profile');$('remMsg').textContent=await applyRem();renderNotif()};
 
@@ -1407,9 +1421,17 @@ function renderTBanner(){const t=TODAY(),D=S.profile.deload,out=[];
   else if(sel===t){const from=D&&D.to?add(D.to,1):'2000-01-01',wk=trainedWeeksSince(from);
     const cis=range(5).map(k=>readiness(k)).filter(Boolean),low=cis.length>=3&&cis.reduce((a,x)=>a+x.sc,0)/cis.length<45;
     if((wk>=6||low)&&!(S.profile.dlSnooze&&S.profile.dlSnooze>t))out.push(`<div class="tban warn"><p>${low?'Son günlerde formun düşük görünüyor.':wk+' haftadır aralıksız çalışıyorsun, eline sağlık.'} Bu hafta <b>hafif hafta</b> yapmanı öneririm: setler 1 azalır, ağırlıklar %10 düşer. Bu, ilerlemeyi durdurmaz, sakatlığı önler.</p><div class="q"><button type="button" class="btn k" data-dl="start">Bu hafta hafif yap</button><button type="button" class="btn g" data-dl="later">Şimdi değil</button></div></div>`)}
+  if(sel===t){const y=add(t,-1),plY=TRAIN_WD[pk(y).getDay()]!=null;
+    if(plY&&!trained(get(y))&&!trained(get(t))&&S.profile.kurtar!==t)out.push(`<div class="tban warn"><p><b>Dün antrenmanı kaçırdın.</b> Serin bozulmasın: bugün 15 dakikalık bir ev antrenmanı (şınav, squat, plank) yap, bu hafta sayılır.</p><div class="q"><button type="button" class="btn k" data-dl="kurtar">15 dk ev antrenmanı yaptım</button><button type="button" class="btn g" data-dl="kgec">Bugün değil</button></div></div>`);
+    const ob=S.profile.ob||{};if(ob.lvl&&ob.lvl<3&&S.profile.plan&&trainedWeeksSince(S.profile.lvlAt||'2000-01-01')>=4&&!(S.profile.lvlSnooze&&S.profile.lvlSnooze>t))
+      out.push(`<div class="tban"><p><b>4 haftadır düzenli çalışıyorsun.</b> Vücudun alıştı; programını bir üst seviyeye (${ob.lvl===1?'orta':'ileri'}) taşıyalım mı? Hareketler biraz zorlaşır, setler artar.</p><div class="q"><button type="button" class="btn k" data-dl="lvl">Seviyemi yükselt</button><button type="button" class="btn g" data-dl="lvlLater">Sonra</button></div></div>`)}
   const R0=readiness(sel);if(R0&&R0.adj!==0&&!deloadOn(sel))out.push(`<div class="tban ${R0.adj<0?'warn':''}"><p><b>Form ${R0.sc}/100.</b> ${esc(R0.msg)}</p></div>`);
   $('tban').innerHTML=out.join('')}
 $('tban').onclick=e=>{const b=e.target.closest('[data-dl]');if(!b)return;const v=b.dataset.dl,t=TODAY();
+  if(v==='kurtar'){const kg=lastWeight(t)||73;S.profile.kurtar=t;mut(t,d=>d.workouts.push({id:uid(),type:'Ev antrenmanı',min:15,kcal:Math.round(4*kg*15/60),note:'Seri kurtarma',at:Date.now()}));save('profile');toast('Seri kurtarıldı, eline sağlık!',null);return}
+  if(v==='kgec'){setProfile({kurtar:t});return}
+  if(v==='lvl'){const ob={...S.profile.ob,lvl:S.profile.ob.lvl+1};S.profile.ob=ob;S.profile.lvlAt=t;applyPlan(genPlan(ob));toast('Programın yeni seviyeye göre yenilendi',null);return}
+  if(v==='lvlLater'){setProfile({lvlSnooze:add(t,14)});return}
   if(v==='start')setProfile({deload:{from:t,to:add(weekStart(t),6)}});else if(v==='end')setProfile({deload:{...S.profile.deload,to:add(t,-1)}});else setProfile({dlSnooze:add(t,7)})};
 
 // --- kas toparlanma
@@ -1809,7 +1831,7 @@ Sadece bu malzemelerle yapılabilen, Türk mutfağından, ucuz ve kolay 3 tarif 
     dolBusy=false;renderDolap()}});
 
 // --- puan ve rank
-const RANKS=[[0,'Çaylak','#a3a8b0'],[400,'Demir','#8d96a3'],[1200,'Bronz','#c07a42'],[3000,'Gümüş','#aeb8c4'],[6000,'Altın','#f2ab12'],[10000,'Platin','#2fb5bd'],[16000,'Elmas','#5b8cff'],[25000,'Usta','#a07ae0'],[40000,'Efsane','#ff5a3c']];
+const RANKS=[[0,'Çaylak','#a3a8b0'],[250,'Demir','#8d96a3'],[1200,'Bronz','#c07a42'],[3000,'Gümüş','#aeb8c4'],[6000,'Altın','#f2ab12'],[10000,'Platin','#2fb5bd'],[16000,'Elmas','#5b8cff'],[25000,'Usta','#a07ae0'],[40000,'Efsane','#ff5a3c']];
 const XPR=[['Antrenman günü (en az 6 set ya da 20 dk kardiyo)',50],['Her set (gerçek zamanlı işaretlenen, günde en çok 30)',2],['Gerçekçi ağırlık rekoru (günde en çok 3)',25],['Protein hedefini tutturmak',15],['Kaloriyi hedefin ±%10 içinde tutmak',10],['Öğünlerini kaydetmek',5],['3 L su',5],['Sabah formu',3],['Kilo kaydı',3],['Adım hedefi (telefonun sayacından 10, elle yazılırsa 3)',10],['3+ antrenmanlı hafta',40],['Her rozet',30]];
 // hileye karşı: setler gerçek zamanlı işaretlenmeli (40 sn ara), günlük tavan, gerçekçi rekor, otomatik adım
 const XP_DAY=150,XP_SETMAX=30,XP_V3='2026-12-09';
@@ -1982,7 +2004,7 @@ async function premGonder(list,sessiz){let ok=false;
     if(p.durum!=='alindi'){premMsg='Ödemen bekleniyor. Onaylanınca premium kendiliğinden açılır.';continue}
     const j=await api('satin_al',{platform:'google',paket:PKG,token:p.token});
     if(j.ok&&j.premium){premSetL({...premGet(),...j.premium,at:Date.now()});ok=!!j.premium.aktif}
-    else if(!sessiz)premMsg=j.sebep==='tasima_limit'?'Bu abonelik son 30 günde çok fazla telefona taşındı. Destekle iletişime geç.':j.sebep==='ag'?'İnternet yok. Bağlanınca "Satın alımları geri yükle"ye dokun; ödemen güvende.':'Satın alma doğrulanamadı ('+esc(j.sebep||'?')+'). Ödemen alındıysa "Satın alımları geri yükle"ye dokun.'}
+    else if(!sessiz)premMsg=j.sebep==='tasima_limit'?'Bu abonelik başka bir telefonda kullanılıyor. Abonelik tek telefonda geçerlidir; telefon değiştirdiysen 90 günde bir taşıyabilirsin. Yardım için destekle iletişime geç.':j.sebep==='ag'?'İnternet yok. Bağlanınca "Satın alımları geri yükle"ye dokun; ödemen güvende.':'Satın alma doğrulanamadı ('+esc(j.sebep||'?')+'). Ödemen alındıysa "Satın alımları geri yükle"ye dokun.'}
   if(ok){premMsg='';if(!sessiz)toast('Premium açıldı, teşekkürler!',null);premAt=0;premYenile(true)}renderPrem();return ok}
 async function premAl(i){const R=RP_(),o=offers&&offers[i];if(!R||!o||premBusy)return;premBusy=true;premMsg='';renderPrem();
   try{const obf=await sha256hex(kimlik().id);const r=await R.billingBuy({urun:o.urun,offerToken:o.offerToken,obf});
@@ -1993,16 +2015,25 @@ async function premGeriYukle(sessiz){const R=RP_();if(!R)return;premBusy=!sessiz
     if(!l.length){if(!sessiz)premMsg='Bu telefondaki Google hesabında aktif Ritim aboneliği bulunamadı.'}else await premGonder(l,sessiz)}
   catch(e){if(!sessiz)premMsg='Google Play\'e ulaşılamadı.'}premBusy=false;renderPrem()}
 const planAd=p=>p==='yillik'?'Yıllık':p==='aylik'?'Aylık':p||'';
+// Her plan için kullanıcının hak kazandığı en zengin teklifi (deneme + ilk ay indirimi) göster; yıllık önce.
+function premSecenek(){const by={};(offers||[]).forEach((o,i)=>{const b=by[o.plan];if(b==null||o.fazlar.length>offers[b].fazlar.length)by[o.plan]=i});
+  return Object.keys(by).sort((a,b)=>(a==='yillik'?0:1)-(b==='yillik'?0:1)).map(k=>by[k])}
+const donemAd=d=>{const m=/^P(\d+)([DWMY])$/.exec(d||'');if(!m)return '';const n=+m[1];return n+' '+{D:'gün',W:'hafta',M:'ay',Y:'yıl'}[m[2]]};
+function teklifYazi(o){const fz=o.fazlar||[],son=fz[fz.length-1]||{},ilk=fz.slice(0,-1),p=[];
+  ilk.forEach(f=>{if(f.mikro===0)p.push(donemAd(f.donem)+' ücretsiz');else p.push((f.tekrar>1?f.tekrar+' ay ':'ilk '+donemAd(f.donem)+' ')+f.fiyat)});
+  const ay=o.plan==='yillik'&&son.mikro?' (ayda '+(son.mikro/12e6).toLocaleString('tr-TR',{maximumFractionDigits:2})+' '+(son.para==='TRY'?'TL':son.para||'')+')':'';
+  return `<b>${esc(planAd(o.plan))}</b>${o.plan==='yillik'?' · en avantajlı':''}<br><small>${esc(p.length?p.join(', ')+', sonra ':'')}${esc(son.fiyat||'')}${o.plan==='yillik'?'/yıl':'/ay'}${esc(ay)}</small>`}
 const PREM_KULLANIM=[['foto','Fotoğraftan kalori'],['oneri','Öneri'],['fiyat','Fiyat araştırması']];
 function renderPrem(){const el=$('premP');if(!el)return;const P=premGet(),on=premAktif(),app=!!RP_(),rz=rizaGet();let h='';
   if(on){const k=P.kullanim||{},L=P.limit||{};
     h=`<p style="margin:0 0 6px"><span class="pill ok">Premium açık</span> ${esc(planAd(P.plan))}${P.bitis?' · '+new Date(P.bitis).toLocaleDateString('tr-TR')+(P.durum==='SUBSCRIPTION_STATE_CANCELED'?' tarihinde bitiyor (iptal edildi)':' tarihinde yenilenir'):''}</p>
     <p class="note" style="margin-top:0">Bugün: ${PREM_KULLANIM.map(([t,a])=>`${a} ${k[t]||0}/${L[t]??'?'}`).join(' · ')}</p>
     ${app?'<div class="q"><button type="button" class="btn g" id="prMan">Aboneliği yönet</button></div>':''}`}
-  else{h=`<p class="note" style="margin-top:0">Antrenman, kayıt, program ve rank her zaman ücretsiz. Premium ile yapay zekâ özellikleri açılır:</p>
-    <ul class="note" style="margin:6px 0 10px;padding-left:20px"><li>Fotoğraftan kalori (günde ${(P.limit&&P.limit.foto)||2} fotoğraf)</li><li>"Ne yesem?" ve "Dolapta ne var?" için Claude önerileri</li><li>Market fiyatlarını internetten güncelleme</li></ul>`;
+  else{const ik=ilkAyKalan();h=`<p class="note" style="margin-top:0">Antrenman, kayıt, program ve rank her zaman ücretsiz. Premium ile:</p>
+    <ul class="note" style="margin:6px 0 10px;padding-left:20px"><li><b>Reklamsız</b> antrenman${ik>0?` (sende ilk ${ik} gün zaten reklamsız)`:''}</li><li>Plan dışı yemeğin <b>fotoğrafından kalori</b> (günde ${(P.limit&&P.limit.foto)||2} fotoğraf)${denemeFotoVar()?' · ilk fotoğraf ücretsiz':''}</li><li>Bütçene göre haftalık <b>besin ve alışveriş listesi</b></li><li>"Ne yesem?" ve "Dolapta ne var?" için Claude önerileri</li></ul>
+    <p class="note" style="margin:0 0 8px"><b>3 gün ücretsiz dene.</b> Aylık: ilk ay 59 TL, sonra ayda 99 TL. Yıllık: 948 TL (ayda 79 TL, %20 daha ucuz). İstediğin zaman iptal.</p>`;
     if(app){if(!offers){h+='<p class="note">Fiyatlar yükleniyor…</p>';premTeklif()}
-      else if(offers.length)h+=`<div class="q">${offers.map((o,i)=>{const f=o.fazlar[o.fazlar.length-1]||{},ilk=o.fazlar.length>1?o.fazlar[0]:null;return `<button type="button" class="btn ${o.plan==='yillik'?'k':'g'}" data-pr="${i}" ${premBusy?'disabled':''}>${esc(planAd(o.plan))} · ${esc(f.fiyat||'')}${ilk&&ilk.mikro===0?' (ücretsiz deneme)':''}</button>`}).join('')}</div>`;
+      else if(offers.length)h+=`<div class="q" style="flex-direction:column;align-items:stretch">${premSecenek().map(i=>`<button type="button" class="btn ${offers[i].plan==='yillik'?'k':'g'}" data-pr="${i}" ${premBusy?'disabled':''} style="text-align:left">${teklifYazi(offers[i])}</button>`).join('')}</div>`;
       else h+=`<p class="note">${esc(offErr)}</p>`;
       h+=`<div class="q" style="margin-top:8px"><button type="button" class="btn g" id="prRes" ${premBusy?'disabled':''}>Satın alımları geri yükle</button></div>`}
     else h+='<p class="note">Premium aboneliği Ritim Android uygulamasından alınır. Telefonunda aldığın abonelik o telefonda çalışır.</p>';
@@ -2016,13 +2047,16 @@ $('premP').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if
   if(e.target.closest('#prRiza')){rizaKaydet({yurtdisi:true});toast('Rızan kaydedildi',null)}});
 
 // --- yapay zekâya giden istekler: kendi anahtarın varsa doğrudan, yoksa premium sunucusu üzerinden
+// Premium olmayan herkes 1 fotoğrafı ücretsiz dener (sunucu da hesap başına 1 kez izin verir).
+const denemeFotoVar=()=>!premAktif()&&!premGet().denemeFoto&&!!API();
 function aiHazir(ne){
-  if(!premAktif()){aiYonlendir(ne+' Premium özelliğidir.');premYenile(true);return false}
+  if(!premAktif()&&!(ne==='Fotoğraftan kalori'&&denemeFotoVar())){aiYonlendir(ne+' Premium özelliğidir.');premYenile(true);return false}
   if(!rizaGet().yurtdisi){aiYonlendir(ne+' için yurt dışı aktarım rızası gerekiyor.');return false}return true}
 function aiYonlendir(msg){premMsg=msg;location.hash='#profil';setTimeout(()=>{renderPrem();const p=$('premP');p&&p.scrollIntoView({behavior:'smooth',block:'center'})},120)}
 async function aiProxy(tur,body,signal){const j=await api('ai',{tur,...body},signal);
+  if(j.ok&&j.deneme){premSetL({...premGet(),denemeFoto:true});setTimeout(()=>toast('Ücretsiz deneme fotoğrafını kullandın. Devamı Premium\'da: 3 gün ücretsiz.',null),1500)}
   if(j.ok){const P=premGet();if(P.kullanim&&P.limit&&j.kalan!=null){P.kullanim[tur]=(P.limit[tur]||0)-j.kalan;premSetL(P)}return parseJSON(j.text||'')}
-  if(j.sebep==='premium'){premSetL({...premGet(),aktif:false});renderPrem()}
+  if(j.sebep==='premium'){premSetL({...premGet(),aktif:false,denemeFoto:true});renderPrem()}
   const e=new Error(j.sebep||'ai');e.code=j.sebep;e.limit=j.limit;throw e}
 const AIH={gunluk:e=>`Bugünkü ${e.limit||''} hakkın doldu, yarın yenilenir.`,aylik:()=>'Bu ayki kullanım tavanına ulaştın.',premium:()=>'Bu özellik Premium ile açılır.',
   riza:()=>'Önce Profil > Ritim Premium bölümünden yurt dışı aktarım rızası ver.',hiz:()=>'Biraz yavaş, birkaç saniye sonra tekrar dene.',auth:()=>'Hesabın doğrulanamadı, uygulamayı yeniden aç.',
@@ -2070,8 +2104,9 @@ addEventListener('online',()=>{rizaGonder();premYenile(false)});
 
 const c0=readCache();
 if(c0){S.profile={...DEFP,...c0.profile};S.days=normDays(c0.days);
-  if(!S.profile.rv2){Object.assign(S.profile,{goal:'ver',pace:0.25,target:S.profile.target||68,rv2:true});cache()}}
-else{Object.assign(S.profile,ME);S.days={'2026-12-05':{...blank(),weight:73,waist:87,meas:{sagKol:33,gogus:96,bel:87}}};cache()}
+  if(!S.profile.rv2){Object.assign(S.profile,{goal:'ver',pace:0.25,target:S.profile.target||68,rv2:true});cache()}
+  if(!S.profile.bas){S.profile.bas=Object.keys(S.days).filter(k=>k<=TODAY()).sort()[0]||TODAY();cache()}}
+else{Object.assign(S.profile,ME);S.days={'2026-12-05':{...blank(),weight:73,waist:87,meas:{sagKol:33,gogus:96,bel:87}}};S.profile.bas=TODAY();cache()}
 const fromLink=setupFromHash();
 syncWD();route();render();renderPhotos();renderRem();renderGbk();setTimeout(()=>{stepSync();notifBoot()},1200);
 const basla=()=>{renderPrem();renderHesap();premBoot();if(!S.profile.ob)setTimeout(()=>openOB(0),300);else setTimeout(maybeCI,300)};

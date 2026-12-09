@@ -235,7 +235,7 @@ Deno.serve(async (req) => {
       case "ai": {
         const tur = String(b.tur || "");
         if (!(tur in LIM)) return json(req, { ok: false, sebep: "tur" }, 400);
-        let iz = await rpc<{ ok: boolean; sebep?: string; kalan?: number }>("r_ai_izin", { p_id: id, p_secret: sec, p_tur: tur, p_gunluk: LIM[tur], p_aylik: AYLIK });
+        let iz = await rpc<{ ok: boolean; sebep?: string; kalan?: number; deneme?: boolean }>("r_ai_izin", { p_id: id, p_secret: sec, p_tur: tur, p_gunluk: LIM[tur], p_aylik: AYLIK });
         if (!iz.ok && iz.sebep === "premium") {
           await yenile(id);
           iz = await rpc("r_ai_izin", { p_id: id, p_secret: sec, p_tur: tur, p_gunluk: LIM[tur], p_aylik: AYLIK });
@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
         const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 120_000);
         try {
           const text = await claude(tur, b, ctl.signal);
-          return json(req, { ok: true, text, kalan: iz.kalan });
+          return json(req, { ok: true, text, kalan: iz.kalan, deneme: !!iz.deneme });
         } catch (e) {
           const m = String((e as Error)?.message || e);
           // Hak yalnızca Claude'a hiç ulaşılmadıysa (bizim doğrulama hatamız ya da Anthropic'in ücret almadığı

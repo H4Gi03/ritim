@@ -99,7 +99,7 @@ class Mock {
         if (!/^gp-(ok|test)-/.test(tok)) return [200, { ok: false, sebep: 'gecersiz' }]; // sahte Google Play
         const th = this.hash(tok), s = this.satin.get(th), obfOk = tok.startsWith('gp-ok-' + id.slice(0, 8));
         if (s && s.hesap_id && s.hesap_id !== id && !obfOk) {
-          if (this.fixed) { s.tas = (s.tas || 0) + 1; if (s.tas > 3) return [200, { ok: false, sebep: 'tasima_limit' }] }
+          if (this.fixed) { if (s.tasAt && s.tasAt > this.now() - 90 * 864e5) return [200, { ok: false, sebep: 'tasima_limit' }]; s.tas = (s.tas || 0) + 1; s.tasAt = this.now() }
           else { if (h.tasAt > this.now() - 30 * 864e5 && h.tas >= 3) return [200, { ok: false, sebep: 'tasima_limit' }]; h.tas++; h.tasAt = h.tasAt || this.now() }
         }
         this.satin.set(th, { ...(s || {}), hesap_id: id, durum: 'SUBSCRIPTION_STATE_ACTIVE', bitis: this.now() + 30 * 864e5, plan: 'aylik' });
@@ -109,7 +109,12 @@ class Mock {
         const tur = String(b.tur || ''), LIM = { foto: 2, oneri: 5, fiyat: 1 };
         if (!(tur in LIM)) return [400, { ok: false, sebep: 'tur' }];
         if (!auth) return [401, { ok: false, sebep: 'auth' }];
-        if (!this.premium(id).aktif) return [403, { ok: false, sebep: 'premium' }];
+        let deneme = false;
+        if (!this.premium(id).aktif) {
+          if (!this.fixed || tur !== 'foto' || h.denemeFoto) return [403, { ok: false, sebep: 'premium' }];
+          if (!h.yd) return [403, { ok: false, sebep: 'riza' }];
+          h.denemeFoto = true; deneme = true; this.denemeFoto = (this.denemeFoto || 0) + 1;
+        }
         if (tur === 'foto' && !h.yd) return [403, { ok: false, sebep: 'riza' }];
         if (h.son > this.now() - 3000) return [403, { ok: false, sebep: 'hiz' }];
         const k = id + '|' + this.today() + '|' + tur, g = this.kullanim.get(k) || 0;
@@ -127,7 +132,7 @@ class Mock {
           return [502, { ok: false, sebep: 'refused' }];
         }
         const text = tur === 'foto' ? JSON.stringify({ items: [{ name: 'Tavuk pilav', amount: '1 tabak', kcal: 520, p: 38, c: 62, f: 12 }], confidence: 'orta', note: 'sahte cevap' }) : JSON.stringify({ items: [] });
-        return [200, { ok: true, text, kalan: LIM[tur] - g - 1 }];
+        return [200, { ok: true, text, kalan: deneme ? 0 : LIM[tur] - g - 1, deneme }];
       }
       case 'sil':
         if (!auth) { const r = this.siralama.get(id); if (r && r.sec === sec) this.siralama.delete(id); return [200, { ok: true, sebep: 'yok' }] }
