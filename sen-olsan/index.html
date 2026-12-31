@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Sen olsan ne yapardın?</title>
+<meta name="claude:search" content="Two-player couples question game in Turkish. Each person answers the same 25 what-would-you-do questions on their own phone, in four rounds: funny, romantic, deep and an optional flirty 18+ round. They swap a short code to see both answers side by side, with a match count, fireworks and a closing message. Bold flat colours, two lit windows joined by a string.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7a0f2b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sen Olsan">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#7a0f2b;--ink:#fff1ee;--btn:#ffb52e;--bink:#2b0a14;--card:#92183a}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,"Trebuchet MS",sans-serif;overflow-x:clip;transition:background .4s}
+body.r0{--bg:#ffb52e;--ink:#2b0a14;--btn:#7a0f2b;--bink:#fff1ee;--card:#ffd483}
+body.r1{--bg:#ffb3c6;--ink:#2b0a14;--btn:#c2183f;--bink:#fff;--card:#ffd9e2}
+body.r2{--bg:#143a5a;--ink:#eef7ff;--btn:#ffb3c6;--bink:#2b0a14;--card:#1f4f78}
+main{max-width:640px;margin:auto;padding:24px 20px 48px}
+h1,h2{font-weight:800;line-height:1.08;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(36px,9vw,52px)}h2{font-size:clamp(27px,6.5vw,36px)}
+p{margin:0 0 16px}
+button,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:12px 20px;cursor:pointer;font-weight:600}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.go{background:var(--btn);color:var(--bink)}
+.soft{background:var(--card)}
+.bare{background:none;text-decoration:underline;text-underline-offset:4px;padding-inline:4px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row .go{flex:1}
+textarea{width:100%;font-size:17px;border:0;border-radius:14px;padding:14px;background:var(--card);resize:vertical;min-height:84px}
+textarea::placeholder{color:inherit;opacity:.75}
+label{display:block;font-weight:600;margin:0 0 8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#art{display:block;width:100%;aspect-ratio:2/1;max-height:400px;background:#4d0a20}
+.opt{display:grid;gap:10px;margin:22px 0 14px}
+.opt button{background:var(--card);text-align:left;border-radius:16px;padding:15px 18px}
+.opt button[aria-pressed=true]{background:var(--btn);color:var(--bink)}
+.bar{height:8px;border-radius:8px;background:var(--card);margin:0 0 26px;overflow:hidden}.bar i{display:block;height:100%;background:var(--btn);transition:width .3s}
+.top{display:flex;justify-content:space-between;font-weight:600;margin-bottom:10px}
+.box{margin:26px 0}
+#code{overflow-wrap:anywhere;font-size:14px;max-height:92px;overflow:auto;background:var(--card);padding:12px 14px;border-radius:14px;margin-bottom:12px}
+.pair{padding:20px 0;border-top:2px solid var(--card)}.pair h3{margin:0 0 12px;font-size:19px;line-height:1.25}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two div{background:var(--card);border-radius:14px;padding:12px 14px;overflow-wrap:anywhere}.two b{display:block;font-size:14px}
+.same .two div{background:var(--btn);color:var(--bink)}
+.big{font-size:clamp(64px,18vw,104px);font-weight:800;line-height:1}
+.note{background:#fff1ee;color:#2b0a14;border-radius:18px;padding:24px;font-size:20px;white-space:pre-wrap;overflow-wrap:anywhere;margin:24px 0}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+<section id="home">
+<svg id="art" viewBox="0 0 720 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Gece karşılıklı iki pencere, aralarında kalpli bir ip">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#3a0720"/><stop offset="1" stop-color="#a5203f"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffd76b"/><stop offset="1" stop-color="#ff9d3c"/></linearGradient></defs>
+<path fill="url(#s)" d="M0 0h720v360H0z"/><path fill="#ffd9e2" d="M366 40a38 38 0 1 0 32 50 34 34 0 1 1-32-50z"/>
+<g fill="#ffd9e2"><circle cx="270" cy="50" r="3"/><circle cx="455" cy="38" r="2.5"/><circle cx="300" cy="130" r="2"/><circle cx="430" cy="118" r="3"/><circle cx="490" cy="90" r="2"/><circle cx="235" cy="96" r="2"/></g>
+<path fill="#8a1836" d="M210 360v-90h50v-34h48v60h44v-40h56v52h40v-70h62v122z"/>
+<path fill="#2b0a1c" d="M0 0h236v360H0zM484 0h236v360H484z"/><path fill="#3d1029" d="M220 0h16v360h-16zM484 0h16v360h-16z"/>
+<g><rect x="92" y="110" width="112" height="150" rx="56" fill="url(#w)"/><rect x="516" y="110" width="112" height="150" rx="56" fill="url(#w)"/></g>
+<g fill="#5a1230"><circle cx="150" cy="188" r="24"/><path d="M108 260c0-30 18-46 42-46s42 16 42 46z"/></g><path fill="#1b0612" d="M125 186c-2-34 50-36 50-2-10-10-34-12-50 2z"/>
+<g fill="#c2183f"><path d="M530 260c0-30 18-46 42-46s42 16 42 46z"/></g><path fill="#1b0612" d="M544 232c-10-74 66-74 56 0z"/><circle cx="572" cy="190" r="20" fill="#8a3a3a"/><path fill="#1b0612" d="M551 188c4-28 40-28 42 0-14-2-24-6-28-12-3 6-8 10-14 12z"/>
+<path fill="#6b1a3a" d="M80 258h136v14H80zM504 258h136v14H504z"/>
+<path d="M188 226Q360 330 534 226" fill="none" stroke="#ffd9e2" stroke-width="3"/>
+<path fill="#ff5a5f" d="M360 306c-40-26-32-58-12-58 7 0 11 5 12 10 1-5 5-10 12-10 20 0 28 32-12 58z"/>
+</svg>
+<main><h1>Sen olsan ne yapardın?</h1>
+<p>Aynı 25 soru, iki ayrı telefon. İkiniz de gizlice cevaplayın, kodları birbirinize atın, cevaplar yan yana açılsın.</p>
+<label id="wl">Kim cevaplıyor?</label><div class="row" id="who" role="group" aria-labelledby="wl"><button class="go" data-w="0">Fidan</button><button class="go" data-w="1">Alperen</button></div>
+<p id="inst" hidden style="margin-top:28px;background:var(--card);border-radius:16px;padding:16px 18px"><b>Uygulama gibi aç:</b> Safari'de Paylaş simgesine bas, "Ana Ekrana Ekle"yi seç. Sonra oyunu ana ekrandaki simgeden başlat.</p>
+<p style="margin-top:28px"><a href="ciz.html" style="display:block;background:#ffb3c6;color:#2b0a14;border-radius:14px;padding:16px 18px;font-weight:600;text-decoration:none">Yeni oyun: Çiz bakalım<br><span style="font-weight:400">Biriniz çizer, diğeri canlı tahmin eder</span></a></p>
+</main></section>
+<main id="app" hidden></main>
+<canvas id="fw" hidden></canvas>
+<script>
+{
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)document.getElementById('inst').hidden=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const N=['Fidan','Alperen'],R=['Komik','Romantik','Derin','+18'];
+const Q=[
+["Bir sabah benim bedenimde uyansan ilk ne yapardın?",["Telefonumu karıştırırdım","Aynada kaslara bakardım","Kendimi arayıp şımartırdım","Hemen geri yatardım"]],
+["Markette yüksek sesle şarkı söylemeye başlasam?",["Eşlik ederdim","Tanımıyormuş gibi yapardım","Videoya çekerdim","Kasadan anons yaptırırdım"]],
+["Zombiler bastı, tek kişilik yer kaldı. Ne yapardın?",["Seni bindirirdim","Kucağına otururdum","Taş kağıt makas","Birlikte zombi olurduk"]],
+["Sana yaptığım yemek felaket olsa?",["Bayıla bayıla yerdim","Yüzüne söylerdim","Gizlice döner söylerdim","Mutfağa girmeni yasaklardım"]],
+["Bir günlüğüne benim patronum olsan ilk emrin?",["Bana kahve getir","Bütün gün bana iltifat et","Telefonu bırak, bana bak","İzinlisin, gel sarıl"]],
+["Şu an yanında belirsem ilk ne yapardın?",["Sımsıkı sarılırdım","Çığlık atardım","Öperdim","Önce saçımı düzeltirdim"]],
+["Bütün gün telefonsuz, sadece ikimiz olsak?",["Yataktan çıkmazdık","Şehirde kaybolurduk","Birlikte yemek yapardık","Sabaha kadar konuşurduk"]],
+["Kalabalığın ortasında seni dansa kaldırsam?",["Hemen kalkardım","Utanır ama kalkardım","Seni oturturdum","Dansı ben yönetirdim"]],
+["Bize bir şarkı yazılsa nasıl olurdu?",["Ağır aşk şarkısı","Oynak, düğünlük","Rap, biraz atarlı","Sadece ikimizin anladığı"]],
+["Uyuyamadığım bir gece seni arasam?",["Uyuyana kadar konuşurdum","Masal anlatırdım","Sessizce hatta kalırdım","Uykumu böldün diye söylenir, kapatmazdım"]],
+["Çok kötü bir gün geçirdiğimi anlasan?",["Anlatana kadar sorardım","Güldürmeye çalışırdım","Sessizce yanında dururdum","Sorunu çözmeye girişirdim"]],
+["Hayalim için her şeye sıfırdan başlamak istesem?",["Arkanda dururdum","Önce planını sorardım","Ben de seninle başlardım","Korkardım ama söylerdim"]],
+["Bana kırılsan ama ben fark etmesem?",["Açıkça söylerdim","Anlamanı beklerdim","Trip atardım","İçime atardım"]],
+["On yıl sonramızı bir dakika görebilsen?",["Hemen bakardım","Bakmazdım, sürpriz kalsın","Sadece mutlu muyuz diye bakardım","Seninle birlikte bakardım"]],
+["Aklımdan geçen tek bir şeyi okuyabilsen neyi seçerdin?",["Beni ilk ne zaman sevdiğini","En büyük korkunu","Bana söyleyemediğini","Şu an ne düşündüğünü"]],
+["Film izlerken elim yavaşça beline kaysa?",["Filmi unuturdum","Sana biraz daha sokulurdum","Elini tutup yönlendirirdim","Film bitsin diye kıvrandırırdım"]],
+["Kulağına \"bu gece benimsin\" diye fısıldasam?",["Işığı kapatırdım","\"Asıl sen benimsin\" derdim","Kızarır, sana saklanırdım","Dudaklarına yapışırdım"]],
+["Bir gece bütün kurallar sende olsa?",["Gözlerini bağlardım","Dokunmak yasak, sadece bakmak","Yavaş yavaş, acele yok","Kuralları sana bozdururdum"]],
+["Duştayken kapıyı çalıp \"yer var mı?\" desem?",["Kapı zaten açık","Biraz yalvartırdım","Havluyla çıkıp delirtirdim","\"Sırtımı yıkarsan gel\""]],
+["Seni sadece tek bir yerinden öpebilsem neresi olsun?",["Dudak","Boyun","Bel","Sen bul"]],
+["Gece yarısı sana \"üstünde ne var?\" yazsam?",["\"Hiçbir şey\" derdim","\"Gel kendin bak\" derdim","Fotoğraf atar gibi yapıp atmazdım","\"Önce sen söyle\" derdim"]],
+["Üstümden tek bir şeyi çıkarma hakkın olsa?",["Tişörtünü","Kemerini","Hepsini, kural tanımam","Sen çıkarırdın, ben izlerdim"]],
+["Yatakta kontrol kimde olsun istersin?",["Bende","Sende","Sırayla","Kim kaparsa"]],
+["Otelde tek yatak kalmış olsa?",["\"Ne yazık\" deyip sırıtırdım","Araya yastık koyar, gece atardım","O geceyi uykusuz geçirirdik","Yatağa kadar bile gidemezdik"]],
+["Aklındaki en yaramaz fanteziyi sorsam?",["Anlatmaz, gösterirdim","Kulağına fısıldardım","\"Önce seninki\" derdim","Yazıp yastığının altına bırakırdım"]]
+];
+const T=Q.length,pad=a=>[...a,...Array(T).fill(null)].slice(0,T);
+const app=document.getElementById('app'),home=document.getElementById('home'),fw=document.getElementById('fw');
+const K='senolsan1';let S={w:null,i:0,a:Array(25).fill(null),m:'',o:''},stop=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const el=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c);return e};
+const btn=(c,t,f,p={})=>el('button',{className:c,textContent:t,onclick:f,type:'button',...p});
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'SEN1.'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')+'.'};
+const dec=t=>{try{const m=t.match(/SEN1\.([\w\s-]+)\./);if(!m)return null;
+ const s=atob(m[1].replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),o=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));
+ if(![0,1].includes(o.w)||!Array.isArray(o.a)||![20,T].includes(o.a.length))return null;
+ return {w:o.w,m:String(o.m||'').slice(0,1500),a:pad(o.a).map(v=>typeof v==='string'?v.slice(0,300):[0,1,2,3].includes(v)?v:null)}}catch(e){return null}};
+const code=()=>enc({w:S.w,a:S.a,m:S.m.trim()});
+const say=(i,v)=>v===null?'Pas geçti':typeof v==='string'?v:Q[i][1][v];
+const show=(cls,...c)=>{if(stop)stop();document.body.className=cls;home.hidden=true;app.hidden=false;app.replaceChildren(...c);scrollTo(0,0);save()};
+const start=()=>{if(stop)stop();document.body.className='';app.hidden=true;home.hidden=false;scrollTo(0,0);save()};
+const go=i=>{S.i=i;draw()};
+
+function draw(){
+ if(S.w===null)return start();
+ if(S.i===15.5)return gate();
+ if(S.i>=T)return S.i===T+1&&dec(S.o)?reveal():end();
+ const i=S.i,r=Math.min(3,Math.floor(i/5)),v=S.a[i],next=()=>go(i===14?15.5:i+1);
+ const own=el('textarea',{id:'own',maxLength:300,placeholder:'Kendi cevabını yaz',value:typeof v==='string'?v:'','aria-label':'Kendi cevabın'});
+ const ok=btn('go','Bunu yazdım, devam',()=>{const t=own.value.trim();if(t){S.a[i]=t;next()}},{hidden:!own.value});
+ own.oninput=()=>{ok.hidden=!own.value.trim()};
+ const bar=el('div',{className:'bar'},el('i'));bar.firstChild.style.width=(i+1)/T*100+'%';
+ show('r'+r,el('div',{className:'top'},el('span',{textContent:R[r]+' tur'}),el('span',{textContent:(i+1)+' / '+T})),bar,
+  el('h2',{textContent:Q[i][0]}),
+  el('div',{className:'opt'},...Q[i][1].map((t,k)=>btn('',t,()=>{S.a[i]=k;next()},{'aria-pressed':String(v===k)}))),own,
+  el('div',{className:'row',style:'margin-top:12px'},ok),
+  el('div',{className:'row',style:'margin-top:8px;justify-content:space-between'},btn('bare','Geri',()=>i===15?go(15.5):i?go(i-1):(S.w=null,start())),btn('bare','Pas geç',()=>{S.a[i]=null;next()})));
+}
+function gate(){show('r3',el('h2',{textContent:'Son tur +18'}),el('p',{textContent:'On soru kaldı, gittikçe kızışıyor. İstemediğini pas geçebilir, turu komple atlayabilirsin.'}),
+ el('div',{className:'row'},btn('go','18 yaşından büyüğüm, aç',()=>go(15))),
+ el('div',{className:'row',style:'margin-top:8px;justify-content:space-between'},btn('bare','Geri',()=>go(14)),btn('bare','Bu turu atla',()=>{for(let k=15;k<T;k++)S.a[k]=null;go(T)})))}
+function end(){
+ const o=N[1-S.w],c=el('div',{id:'code',textContent:code()}),st=el('p',{role:'status'}),er=el('p',{role:'alert'});
+ const m=el('textarea',{id:'msg',maxLength:1500,placeholder:'İçinden geleni yaz. En sonda açılacak.',value:S.m,oninput:()=>{S.m=m.value;c.textContent=code();st.textContent='';save()}});
+ const inp=el('textarea',{id:'other',placeholder:'SEN1. ile başlayan kodu veya mesajın tamamını yapıştır',value:S.o,oninput:()=>{S.o=inp.value;save()}});
+ show('',el('h2',{textContent:'Cevapların hazır, '+N[S.w]}),
+  el('div',{className:'box'},el('label',{htmlFor:'msg',textContent:o+' için gizli son mesajın'}),m),
+  el('div',{className:'box'},el('label',{textContent:'Senin kodun'}),c,el('div',{className:'row'},btn('go','Kodu kopyala',async()=>{const t='Ben cevapladım, sıra sende 😏\n\n'+code();
+   try{await navigator.clipboard.writeText(t);st.textContent='Kopyalandı. Şimdi '+o+' ile paylaş.'}catch(e){getSelection().selectAllChildren(c);st.textContent='Kod seçildi, basılı tutup kopyala.'}})),st),
+  el('div',{className:'box'},el('label',{htmlFor:'other',textContent:o+' tarafından gelen kod'}),inp,
+   el('div',{className:'row',style:'margin-top:12px'},btn('go','Cevapları aç',()=>{const d=dec(S.o);if(!d)er.textContent='Bu kod eksik ya da hatalı. Mesajın tamamını kopyalayıp tekrar dene.';else if(d.w===S.w)er.textContent='Bu senin kendi kodun. '+o+' kodunu yapıştır.';else go(T+1)})),er),
+  btn('bare','Cevaplarıma dön',()=>go(0)));
+}
+function reveal(){
+ const d=dec(S.o),A=[];A[S.w]=S.a;A[d.w]=d.a;
+ const both=Q.map((q,i)=>i).filter(i=>A[0][i]!==null&&A[1][i]!==null),same=both.filter(i=>A[0][i]===A[1][i]),p=both.length?same.length/both.length:0;
+ const list=Q.map((q,i)=>i).filter(i=>A[0][i]!==null||A[1][i]!==null);
+ show('',el('div',{className:'big',textContent:same.length+' / '+both.length}),
+  el('h2',{textContent:p>.6?'Siz resmen aynı kafasınız':p>.3?'Tam kıvamında: hem aynı hem farklı':'Zıt kutuplar, çekim garantili'}),
+  el('p',{textContent:'İkinizin de cevapladığı sorularda verdiğiniz aynı cevaplar. Farklı olanların hesabını sorabilirsiniz.'}),
+  ...list.map(i=>el('div',{className:'pair'+(same.includes(i)?' same':'')},el('h3',{textContent:Q[i][0]}),el('div',{className:'two'},...[0,1].map(w=>el('div',{},el('b',{textContent:N[w]}),say(i,A[w][i])))))),
+  ...(d.m?[el('h2',{textContent:N[d.w]+' sana bir şey bıraktı',style:'margin-top:32px'}),el('div',{className:'note',textContent:d.m})]:[]),
+  el('div',{className:'row'},btn('go','Havai fişek at',fire),btn('soft','Kodlara dön',()=>go(T))),
+  btn('bare','Baştan başla',()=>{S={w:null,i:0,a:Array(25).fill(null),m:'',o:''};start()}));
+ fire();
+}
+function fire(){
+ if(stop)stop();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const x=fw.getContext('2d');let P=[],t=0,id;fw.hidden=false;fw.width=innerWidth;fw.height=innerHeight;
+ stop=()=>{cancelAnimationFrame(id);fw.hidden=true;stop=null};
+ const f=()=>{if(t%28===0&&t<260){const cx=fw.width*(.15+Math.random()*.7),cy=fw.height*(.12+Math.random()*.4),c=['#ffb52e','#ffb3c6','#fff1ee','#ff5a5f'][t/28%4],h=t%56===0,z=Math.min(fw.width,600)/6000;
+   for(let k=0;k<70;k++){const a=k/70*6.283,s=h?1:.4+Math.random();P.push({x:cx,y:cy,c,l:80,u:(h?16*Math.sin(a)**3:15*Math.cos(a)*s)*z*2.2,v:(h?-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)):15*Math.sin(a)*s)*z*2.2})}}
+  x.clearRect(0,0,fw.width,fw.height);P=P.filter(p=>p.l-->0);
+  for(const p of P){p.x+=p.u;p.y+=p.v;p.v+=.008;x.globalAlpha=p.l/80;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}
+  t++;if(t<260||P.length)id=requestAnimationFrame(f);else stop()};f();
+}
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=+b.dataset.w;if(S.last!==undefined&&S.last!==w){S.a=Array(25).fill(null);S.m='';S.o=''}S.w=S.last=w;go(0)});
+const boot=d=>{try{const s=d&&d.a?d:JSON.parse(localStorage.getItem(K));if(s&&Array.isArray(s.a)&&[20,T].includes(s.a.length)){if(s.a.length<T){s.a=pad(s.a);if(s.i>=20)s.i=20}S=s}}catch(e){}draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(boot):boot(h?.data);
+}
+</script></body></html>
