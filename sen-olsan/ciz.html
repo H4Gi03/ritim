@@ -3,8 +3,8 @@
 <title>Çiz bakalım</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#ffb3c6">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sen Olsan">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Çiz Bakalım">
+<link rel="manifest" href="ciz.webmanifest"><link rel="apple-touch-icon" href="ciz-180.png"><link rel="icon" href="ciz-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#ffb3c6;--ink:#2b0a14;--red:#a3123a;--amb:#ffb52e;--soft:#ffd9e2}
@@ -190,9 +190,9 @@ function render(){
  if(ph==='wait'||ph==='lobby'){
   S.push(el('h2',{textContent:away?(host?N[1-me]+' bekleniyor':'Oda aranıyor'):'İkiniz de buradasınız'}));
   if(host){
-   S.push(el('p',{textContent:N[1-me]+' oyunu açıp bu kodu yazsın. Bu ekranı açık tut.'}),el('div',{className:'code',textContent:room}));
+   S.push(el('p',{textContent:N[1-me]+' davet linkine bassın ya da bu kodu yazsın. Bu ekranı açık tut.'}),el('div',{className:'code',textContent:room}));
    const n=el('p',{role:'status'}),tg=btn('f','+18 kelimeler: açık',()=>{const on=tg.getAttribute('aria-pressed')!=='true';tg.setAttribute('aria-pressed',on);tg.textContent='+18 kelimeler: '+(on?'açık':'kapalı')},{'aria-pressed':'true'});
-   S.push(el('div',{className:'row'},btn('f','Kodu gönder',async()=>{const t='Çizim oyununa gel. Oda kodu: '+room;try{navigator.share?await navigator.share({text:t+'\n'+location.href.split('#')[0]}):(await navigator.clipboard.writeText(t),n.textContent='Kod kopyalandı.')}catch(e){}}),tg),n,
+   S.push(el('div',{className:'row'},btn('f','Davet gönder',async()=>{const t='Çizim oyununa gel. Oda kodu: '+room;try{navigator.share?await navigator.share({text:t+'\n'+location.href.split('#')[0]+'#'+room}):(await navigator.clipboard.writeText(t+'\n'+location.href.split('#')[0]+'#'+room),n.textContent='Davet kopyalandı.')}catch(e){}}),tg),n,
     el('div',{className:'row'},btn('go f','Başlat',()=>does({t:'start',hot:tg.getAttribute('aria-pressed')==='true'}),{disabled:away})));
   }else S.push(el('p',{textContent:away?'Kod: '+room+'. '+N[1-me]+' odayı açık tutuyorsa birazdan bağlanırsınız.':N[1-me]+' başlatınca oyun açılacak.'}));
   S.push(btn('bare','Odadan çık',()=>{leave();home()}));
@@ -245,22 +245,25 @@ async function poster(al){
 }
 function leave(){const n=net;if(n){n.send({t:'bye'},1);setTimeout(()=>n.close(),400)}net=null;room='';st=null;host=false;seen=0;away=true;strokes=[];album=[];gen=0;lastKey='';ban.hidden=true;try{localStorage.removeItem(K)}catch(e){}}
 async function enter(code,h){
+ davet='';if(location.hash)history.replaceState(null,'',location.pathname);
  room=code;host=h;lastKey='';if(h&&!st)st={v:0,ph:'lobby',first:0,game:0,r:-1,left:0};render();save();ban.textContent='Bağlanıyor...';ban.hidden=false;
  try{const n=await connect(code);if(room!==code)return n.close();net=n}catch(e){leave();home('Bağlantı kurulamadı. Oyunu https ile açtığından emin ol.')}
 }
+const davetAl=()=>{const h=location.hash.slice(1).toUpperCase();return /^[A-Z0-9]{6}$/.test(h)?h:''};let davet=davetAl();
 function home(err){
  let old=null;try{old=JSON.parse(localStorage.getItem(K+'n'))}catch(e){}let w=old===0||old===1?old:-1;
  const er=el('p',{role:'alert',textContent:err||''}),who=el('div',{className:'row'}),dr=()=>who.replaceChildren(...N.map((n,i)=>btn('f',n,()=>{w=i;try{localStorage.setItem(K+'n',i)}catch(e){}er.textContent='';dr()},{'aria-pressed':String(w===i)})));dr();
- const inp=el('input',{id:'kod',autocomplete:'off',autocapitalize:'characters',spellcheck:false,maxLength:8,placeholder:'6 harfli kod'});
+ const inp=el('input',{id:'kod',value:davet,autocomplete:'off',autocapitalize:'characters',spellcheck:false,maxLength:8,placeholder:'6 harfli kod'});
  const ok=()=>{if(w<0){er.textContent='Önce kim olduğunu seç.';return false}me=w;return true};
  const pic=document.createElement('div');pic.innerHTML=`<svg class="pic" viewBox="0 0 560 300" role="img" aria-label="Kağıda çizilmiş el ele iki çöp insan, kalp ve bıyıklı kedi"><path fill="#e98aa3" d="M34 34l486-14 12 254-490 12z"/><path fill="#fff" d="M28 24l488-10 10 252-490 10z"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"><g stroke="#2374e1"><circle cx="196" cy="102" r="25"/><path d="M196 128l-3 72M193 200l-22 42M193 200l24 42M195 150l-42 24M195 150l62 26"/></g><g stroke="#a3123a"><circle cx="318" cy="104" r="25"/><path d="M294 98c-10 30-12 44-20 52M342 98c10 30 12 44 20 52M318 130l-34 74h68zM304 206l-4 38M334 206l5 38M318 152l-60 24M320 152l44 22"/></g><path stroke="#1b1b1b" stroke-width="5" d="M187 98v2M204 98v2M186 110q10 9 20 0M309 100v2M326 100v2M308 112q10 9 20 0"/><path stroke="#e0243f" d="M258 84c-32-22-25-46-10-46 6 0 9 4 10 8 1-4 4-8 10-8 15 0 22 24-10 46z"/><g stroke="#ff8a1f"><path d="M416 172l4-22 14 12h22l14-12 3 24c4 24-8 36-28 36s-32-14-29-38zM440 210c-8 14-6 26-2 32h34c4-14 0-24-6-32M474 236c26 4 32-16 22-28"/></g><path stroke="#1b1b1b" stroke-width="5" d="M433 178v2M455 178v2M444 190c-8 8-20 8-26 2M444 190c8 8 20 8 26 2"/><path stroke="#ffb52e" d="M66 74a22 22 0 1 0 44 0a22 22 0 1 0-44 0M88 34v-6M52 50l-6-6M124 50l6-6M46 80h-8M130 80h8"/></g><g transform="rotate(38 104 214)"><path fill="#ffb52e" d="M60 200h92v28H60z"/><path fill="#e98aa3" d="M44 200h16v28H44z"/><path fill="#ffe3c2" d="M152 200l28 14-28 14z"/><path fill="#1b1b1b" d="M170 209l10 5-10 5z"/></g></svg>`;
- app.replaceChildren(pic.firstChild,el('h1',{textContent:'Çiz bakalım'}),el('p',{textContent:'Biriniz çizer, diğeri canlı izleyip tahmin eder. 10 tur, kaybeden cezayı çeker.'}),el('label',{textContent:'Sen kimsin?',style:'margin-top:0'}),who,er,
+ app.replaceChildren(pic.firstChild,el('h1',{textContent:'Çiz bakalım'}),el('p',{textContent:davet?'Davetlisin! Adını seç, Katıl\'a bas.':'Biriniz çizer, diğeri canlı izleyip tahmin eder. 10 tur, kaybeden cezayı çeker.'}),el('label',{textContent:'Sen kimsin?',style:'margin-top:0'}),who,er,
   el('div',{className:'row'},btn('go f','Oda kur',()=>{if(ok()){const A='ABCDEFGHJKLMNPRSTUVYZ23456789',b=crypto.getRandomValues(new Uint32Array(6));enter([...b].map(x=>A[x%A.length]).join(''),true)}})),
   el('label',{htmlFor:'kod',textContent:'Kodun varsa'}),el('form',{className:'row',style:'flex-wrap:nowrap',onsubmit:e=>{e.preventDefault();const c=inp.value.toLocaleUpperCase('en').replace(/[^A-Z0-9]/g,'');if(c.length!==6){er.textContent='Kod 6 karakter olmalı.';return}if(ok())enter(c,false)}},inp,el('button',{className:'go',textContent:'Katıl',style:'flex:none'})),
   el('p',{style:'margin-top:22px'},el('a',{href:'index.html',textContent:'Soru oyununa dön',style:'color:inherit;font-weight:600'})));
 }
 let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(s&&s.room&&Date.now()-s.at<3*36e5){me=s.me;st=s.st;strokes=s.strokes||[];gen=s.gen||0;album=s.album||[];if(st)endAt=Date.now()+(st.left||0);enter(s.room,s.host)}else home();
+addEventListener('hashchange',()=>{const d=davetAl();if(d&&d!==room){if(room)leave();davet=d;home()}});
+if(s&&s.room&&(!davet||davet===s.room)&&Date.now()-s.at<3*36e5){me=s.me;st=s.st;strokes=s.strokes||[];gen=s.gen||0;album=s.album||[];if(st)endAt=Date.now()+(st.left||0);enter(s.room,s.host)}else home();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
