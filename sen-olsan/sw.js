@@ -1,6 +1,7 @@
-const C='senolsan-3',F=['./','index.html','ciz.html','mqtt.min.js','ciz.webmanifest','ciz-180.png','ciz-192.png','manifest.webmanifest','icon-180.png','icon-192.png'];
+const C='senolsan-5-032ed01f',E='ev-varlik-6455ab',F=["./", "index.html", "ciz.html", "mqtt.min.js", "ev.html", "ev/lib/three.module.min.js", "ev/lib/three.core.min.js", "ev/oyun.js?032ed01f", "ev/ev.css?032ed01f", "ev/f/b.woff2", "ev/f/b2.woff2", "ev/k/dizin.json", "ev/k/kisi0.webp", "ev/k/kisi1.webp", "ev/d/bahcekati.json", "ev/d/loft.json", "ev/d/dyatak.json", "ev/d/villa.json", "ev/d/dmutfak.json", "ev/d/dubleks.json", "ev/d/dsalon.json", "ev/d/dbanyo.json", "ev.webmanifest", "ev-180.png", "ev-192.png", "ciz.webmanifest", "ciz-180.png", "ciz-192.png", "manifest.webmanifest", "icon-180.png", "icon-192.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
-// Once internet, yoksa kayitli kopya
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>/^(senolsan-|ev-varlik-)/.test(n)&&n!==C&&n!==E).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+// Modeller ve küçük resimler: bir kez iner, telefonda kalır. Geri kalanı: önce internet, yoksa kayıtlı kopya.
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ if(/\/ev\/(m|k|f|lib)\//.test(u.pathname))return e.respondWith(caches.open(E).then(async c=>{const h=await c.match(e.request)||await caches.match(e.request);if(h)return h;const r=await fetch(e.request);if(r.ok)e.waitUntil(c.put(e.request,r.clone()));return r}));
  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();e.waitUntil(caches.open(C).then(c=>c.put(e.request,k)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});

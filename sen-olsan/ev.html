@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bizim Ev</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Dört evi birlikte döşeyin, içinde birlikte yaşayın.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef2f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bizim Ev">
+<link rel="manifest" href="ev.webmanifest"><link rel="apple-touch-icon" href="ev-180.png"><link rel="icon" href="ev-192.png">
+<link rel="stylesheet" href="ev/ev.css?032ed01f">
+<script defer src="mqtt.min.js"></script>
+<script type="importmap">{"imports":{"three":"./ev/lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="uygulama">
+<canvas id="tuval" aria-label="Evin 3D görüntüsü"></canvas>
+<div id="etiket"></div>
+<div id="ekran"></div>
+<div id="yukle" class="ac" role="status"><b>Ev hazırlanıyor</b><span><i></i></span></div>
+<div id="tost" role="status"></div>
+</div>
+<noscript>Bu oyun için JavaScript gerekli.</noscript>
+<script type="module" src="./ev/oyun.js?032ed01f"></script>
+</body>
+</html>
