@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bizim Ev">
 <link rel="manifest" href="ev.webmanifest"><link rel="apple-touch-icon" href="ev-180.png"><link rel="icon" href="ev-192.png">
-<link rel="stylesheet" href="ev/ev.css?010e388d">
+<link rel="stylesheet" href="ev/ev.css?9258b583">
 <script defer src="mqtt.min.js"></script>
-<script type="importmap">{"imports":{"three":"./ev/lib/three.module.min.js"}}</script>
+<link rel="modulepreload" href="ev/lib/three.module.min.js"><link rel="modulepreload" href="ev/lib/three.core.min.js">
 </head>
 <body>
 <div id="uygulama">
@@ -24,6 +24,6 @@
 <div id="tost" role="status"></div>
 </div>
 <noscript>Bu oyun için JavaScript gerekli.</noscript>
-<script type="module" src="./ev/oyun.js?010e388d"></script>
+<script type="module" src="./ev/oyun.js?9258b583"></script>
 </body>
 </html>
